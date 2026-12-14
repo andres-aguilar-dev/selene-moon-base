@@ -2054,6 +2054,20 @@ function degrade() {
   else return;
   capS.length = 0;
 }
+/* The tier is only a first guess: phones hide their real core count and memory, so a fast iPhone can start at a low
+   pixel ratio and look pixelated. After the first base benchmark, raise the ratio (up to the screen's own, max 3)
+   while the estimated maximum stays at or above 120 FPS. Render cost is assumed to grow with the pixel count. */
+let sharpened = false;
+function sharpen(cap) {
+  sharpened = true;
+  const top = Math.min(devicePixelRatio || 1, 3);
+  let d = curDpr;
+  while (d + .25 <= top + .001 && cap * Math.pow(curDpr / (d + .25), 2) >= 120) d += .25;
+  if (d < curDpr + .01) return false;
+  curDpr = d; renderer.setPixelRatio(d); starMat.uniforms.pr.value = d;
+  capS.length = 0; capB.base = capB.flight = 0;   // measure again at the new resolution
+  return true;
+}
 let secT = 0;
 function frame(ms) {
   const t = ms / 1000, dt = Math.min(.05, t - last); last = t;
@@ -2086,6 +2100,7 @@ function bench(dur = 900) {
   benching = false;
   const k = b ? 'base' : 'flight';
   capB[k] = n * 1000 / (tn - tA);
+  if (k === 'base' && !sharpened && sharpen(capB[k])) return;
   showCap(capB[k]);
   capNext = tn + 500;
 }
