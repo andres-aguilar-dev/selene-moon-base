@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selene Moon Base</title>
+<meta name="description" content="A cartoon low-poly 3D moon base game. Pick a planet, launch, dodge meteors and collect coins, then spend them on rockets, upgrades and new buildings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<header id="top">
+  <h1 data-i18n="title">Selene Moon Base</h1>
+  <div class="money"><span class="cred" data-i18n-aria="credits" aria-label="Credits"><span class="coin"></span><b id="cred">0</b></span><button id="collect" class="collect" hidden></button></div>
+  <p class="hint" id="hint" data-i18n="hint">Drag to rotate · scroll or pinch to zoom</p>
+</header>
+<section id="sheet" class="sheet" hidden aria-live="polite">
+  <div><h2 id="sh-t"></h2><button id="sh-x" class="x" data-i18n-aria="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="sh-b" class="sh-b"></div>
+</section>
+<nav id="bar" class="bar">
+  <button data-tab="travel"><svg viewBox="0 0 24 24"><path d="M12 2c3 2.5 4.5 6 4.5 10v5h-9v-5C7.5 8 9 4.5 12 2z"/><circle cx="12" cy="9.5" r="1.6"/><path d="M7.5 13l-3 3v3l3-1.5M16.5 13l3 3v3l-3-1.5M10 20l2 2.5 2-2.5"/></svg><span data-i18n="tab_travel">Travel</span></button>
+  <button data-tab="hangar"><svg viewBox="0 0 24 24"><path d="M3 21V9l9-5 9 5v12M7 21v-7h10v7M7 17.5h10"/></svg><span data-i18n="tab_hangar">Hangar</span></button>
+  <button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span data-i18n="tab_shop">Shop</span></button>
+  <button data-tab="build"><svg viewBox="0 0 24 24"><path d="M14 3l7 7-3 3-7-7zM11 6l-8 8 3 3 8-8M3 21h8"/></svg><span data-i18n="tab_build">Build</span></button>
+  <button data-tab="missions"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg><span data-i18n="tab_missions">Missions</span><i class="dot" id="mdot" hidden></i></button>
+</nav>
+<div id="hud" hidden>
+  <div class="hl"><div class="hearts" id="hearts" data-i18n-aria="lives" aria-label="Lives"></div><div class="pws" id="pws"></div></div>
+  <div class="prog"><span id="dest-name"></span><div class="pbar"><i id="pbar"></i></div></div>
+  <div class="dodge"><b><span class="coin"></span><span id="loot">0</span></b><span><span data-i18n="dodged">Dodged</span> <span id="dodged">0</span></span></div>
+  <p class="fhint" id="fhint"></p>
+</div>
+<div id="pad" class="pad" hidden>
+  <button data-k="u" data-i18n-aria="up" aria-label="Up" style="grid-area:1/2"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+  <button data-k="l" data-i18n-aria="left" aria-label="Left" style="grid-area:2/1"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button data-k="d" data-i18n-aria="down" aria-label="Down" style="grid-area:2/2"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  <button data-k="r" data-i18n-aria="right" aria-label="Right" style="grid-area:2/3"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+<div id="msg" class="panel" hidden>
+  <h2 id="msg-t"></h2>
+  <p id="msg-p"></p>
+  <div class="res" id="res"></div>
+  <div class="tot"><span data-i18n="earned">You earned</span><b id="res-tot">+0 ◎</b></div>
+  <div class="row"><button class="go" id="again" data-i18n="retry">Retry</button><button class="go alt" id="home" data-i18n="home">Back to base</button></div>
+</div>
+<div id="count" class="count" aria-live="polite"></div>
+<div id="snd" class="snd">
+  <button id="b-lang" class="lang">EN</button>
+  <button id="b-mus" aria-pressed="true" data-i18n-title="musicTip" title="Music (M)"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="sl" d="M3 3l18 18"/></svg></button>
+  <button id="b-sfx" aria-pressed="true" data-i18n-title="soundTip" title="Sound (mutes everything)"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="sl" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+</div>
+<button id="fps" class="fps" data-i18n-title="fpsTip" data-i18n-aria="fpsAria"><span><b id="fps-n">–</b> FPS</span><span><span data-i18n="max">max</span> <b id="fps-c">–</b></span></button>
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="flash"></div>
+<div id="fade"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
