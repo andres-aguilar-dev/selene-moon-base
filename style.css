@@ -21,6 +21,7 @@ h1{margin:0;font-weight:700;font-size:clamp(28px,4.4vw,46px);line-height:1.05;te
 .money{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 .cred{display:inline-flex;align-items:center;gap:8px;background:rgba(21,14,53,.82);border:2px solid var(--edge);border-radius:999px;padding:4px 16px 4px 6px;font-size:20px}
 .cred b{font-weight:600;font-variant-numeric:tabular-nums}
+.cred{pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .coin{display:inline-block;flex:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#ffe08a 0 30%,#ffc94d 31% 55%,#e9a92a 56%);border:2px solid var(--edge);vertical-align:middle}
 .collect{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--edge);background:#2fbf8f;color:#fff;font:600 16px Fredoka,system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #1d7a5b;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-3px)}}
