@@ -423,37 +423,130 @@ for (let i = 0; i < 4; i++) {
   const arm = mk(new THREE.BoxGeometry(.5, .07, .07), 0x9ea3bf, -.3, 2.3, .22); arm.rotation.y = .6; tw.add(arm);
   blinker(tw, 0, 3.18, 0, 0xff4d5e, 1.3, .7, .07);
 }
+/* ---------- ships: one model per level. Every builder fills `b` (the body) and `flame`; the model stands on y = 0 with
+   its nose up (+y) and its "face" (porthole, canopy) toward +z, which is what the camera sees during the flight ---------- */
+const NAVY = 0x2e3f8f, STEEL = 0x4a5788, GLASS = 0x4fe3ff;
+const V2 = pts => pts.map(p => new THREE.Vector2(p[0], p[1]));
+const poly = (pts, d) => new THREE.ExtrudeGeometry(new THREE.Shape(V2(pts)), {depth: d, bevelEnabled: false}).translate(0, 0, -d / 2);
+const pill = (w, h, d) => {
+  const s = new THREE.Shape(), r = w / 2;
+  s.absarc(0, h / 2 - r, r, 0, Math.PI); s.absarc(0, r - h / 2, r, Math.PI, Math.PI * 2);
+  return new THREE.ExtrudeGeometry(s, {depth: d, bevelEnabled: false, curveSegments: 6});
+};
+const FLAME = {transparent: true, blending: THREE.AdditiveBlending, depthWrite: false};
+function jet(flame, fc, x, y, s) {
+  flame.add(new THREE.Mesh(new THREE.ConeGeometry(.27 * s, 1.5 * s, 12).rotateX(Math.PI).translate(x, y - .75 * s, 0), B(fc[0], Object.assign({opacity: .9}, FLAME))));
+  flame.add(new THREE.Mesh(new THREE.ConeGeometry(.15 * s, .95 * s, 10).rotateX(Math.PI).translate(x, y - .48 * s, 0), B(fc[1], Object.assign({opacity: .95}, FLAME))));
+  const g = glow(fc[2], 2.6 * s, .8); g.position.set(x, y - .4 * s, 0); flame.add(g);
+}
+const porthole = (b, y, z, r) => {
+  b.add(mk(new THREE.TorusGeometry(r + .01, r * .28, 8, 16), STEEL, 0, y, z));
+  b.add(mk(new THREE.CircleGeometry(r, 16), B(0x8ff0ff), 0, y, z + .015, {line: false}));
+};
+const SHIPS = {
+  /* classic red and white rocket */
+  rocket: (b, s, flame, fc) => {
+    b.add(mk(new THREE.LatheGeometry(V2([[0, 0], [.3, 0], [.36, .15], [.4, .5], [.4, 1.5], [.37, 1.8], [.32, 2.0]]), 22), s.body));
+    b.add(mk(new THREE.ConeGeometry(.32, .72, 22), s.acc, 0, 2.36, 0));
+    b.add(mk(new THREE.CylinderGeometry(.41, .41, .13, 22), s.acc, 0, .6, 0));
+    b.add(mk(new THREE.CylinderGeometry(.2, .29, .22, 16), STEEL, 0, -.1, 0));
+    porthole(b, 1.35, .39, .12);
+    const fg = poly([[0, 0], [.38, -.15], [.38, .22], [0, .75]], .06);
+    for (let i = 0; i < 3; i++) { const f = G(b); f.rotation.y = i * Math.PI * 2 / 3 + .3; f.add(mk(fg, s.acc, .3, .02, 0)); }
+    jet(flame, fc, 0, 0, 1);
+  },
+  /* flying saucer: glass dome, ring of lights and a beam underneath instead of a flame */
+  saucer: (b, s, flame) => {
+    b.add(mk(new THREE.LatheGeometry(V2([[0, .12], [.5, .12], [1.02, .42], [1.06, .5], [1.0, .57], [.5, .74], [0, .78]]), 28), s.body));
+    b.add(mk(new THREE.CylinderGeometry(.5, .36, .2, 20), 0xdfe3f0, 0, .06, 0));
+    b.add(mk(new THREE.CylinderGeometry(.28, .2, .14, 14), STEEL, 0, -.1, 0));
+    b.add(mk(new THREE.TorusGeometry(.5, .06, 8, 24).rotateX(Math.PI / 2), NAVY, 0, .74, 0));
+    b.add(mk(new THREE.SphereGeometry(.47, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(s.acc, {emissive: 0x1466c9, emissiveIntensity: .45}), 0, .74, 0));
+    const lg = new THREE.SphereGeometry(.085, 8, 6);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .39; b.add(mk(lg, B(0xffd23f), Math.cos(a) * .78, .655, Math.sin(a) * .78, {line: false, cast: false})); }
+    flame.position.y = -.15;
+    flame.add(new THREE.Mesh(new THREE.CylinderGeometry(.2, .62, 1.15, 16, 1, true).translate(0, -.575, 0), B(0xffc533, Object.assign({opacity: .5, side: THREE.DoubleSide}, FLAME))));
+    flame.add(new THREE.Mesh(new THREE.ConeGeometry(.17, .75, 10).rotateX(Math.PI).translate(0, -.37, 0), B(0xfff2a8, Object.assign({opacity: .9}, FLAME))));
+    const g = glow(0xffd23f, 2.4, .7); g.position.y = -.3; flame.add(g);
+  },
+  /* chunky capsule with a drill nose and two side thruster pods */
+  drill: (b, s, flame, fc) => {
+    b.add(mk(new THREE.CylinderGeometry(.56, .56, 1.25, 18), s.body, 0, 1.12, 0));
+    b.add(mk(new THREE.SphereGeometry(.56, 18, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, .6, 1), s.acc, 0, .5, 0));
+    b.add(mk(new THREE.CylinderGeometry(.585, .585, .12, 18), NAVY, 0, .52, 0));
+    b.add(mk(new THREE.CylinderGeometry(.24, .32, .26, 14), STEEL, 0, .08, 0));
+    b.add(mk(new THREE.CylinderGeometry(.585, .585, .14, 18), NAVY, 0, 1.78, 0));
+    b.add(mk(new THREE.ConeGeometry(.5, .95, 14), 0xc9cde3, 0, 2.32, 0));
+    [.16, .4, .64].forEach(h => { const t = mk(new THREE.TorusGeometry(.5 * (1 - h / .95) + .01, .045, 6, 16).rotateX(Math.PI / 2), 0x6d7397, 0, 1.85 + h, 0, {line: false}); t.rotation.x = .28; b.add(t); });
+    porthole(b, 1.38, .55, .16);
+    b.add(mk(new THREE.BoxGeometry(.3, .16, .06), 0xff8a3d, 0, .92, .55, {w: .02}));
+    [-1, 1].forEach(k => {
+      const x = k * .84;
+      b.add(mk(new THREE.BoxGeometry(.22, .4, .26), 0x6d7397, k * .6, 1.05, 0));
+      b.add(mk(new THREE.CylinderGeometry(.22, .22, .95, 12), s.acc, x, 1.05, 0));
+      b.add(mk(new THREE.SphereGeometry(.22, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), s.acc, x, 1.525, 0));
+      [.88, 1.26].forEach(y => b.add(mk(new THREE.CylinderGeometry(.235, .235, .07, 12), 0x6d7397, x, y, 0, {line: false})));
+      b.add(mk(new THREE.CylinderGeometry(.12, .17, .14, 10), STEEL, x, .5, 0));
+      jet(flame, fc, x, .63, .5);
+    });
+    jet(flame, fc, 0, .15, 1);
+  },
+  /* round pod: big porthole, two curved side arcs and an antenna */
+  pod: (b, s, flame, fc) => {
+    const R = .64, cy = 1.0, dark = 0x5a36b8;
+    b.add(mk(new THREE.SphereGeometry(R, 22, 16), s.body, 0, cy, 0));
+    b.add(mk(new THREE.SphereGeometry(R + .02, 16, 5, 0, Math.PI * 2, 0, .5).rotateX(Math.PI / 2), B(GLASS), 0, cy, 0, {line: false}));
+    b.add(mk(new THREE.TorusGeometry(.33, .07, 8, 20), dark, 0, cy, .58));
+    b.add(mk(new THREE.CylinderGeometry(.2, .3, .3, 14), 0xb58cf0, 0, cy + .7, 0));
+    b.add(mk(new THREE.CylinderGeometry(.03, .03, .5, 6), 0x9ea3bf, 0, cy + 1.08, 0, {w: .02}));
+    b.add(mk(new THREE.SphereGeometry(.1, 10, 8), B(0xffd23f), 0, cy + 1.4, 0, {w: .025}));
+    b.add(mk(new THREE.CylinderGeometry(.34, .26, .22, 14), dark, 0, cy - .64, 0));
+    b.add(mk(new THREE.CylinderGeometry(.26, .26, .3, 14), s.body, 0, cy - .88, 0));
+    b.add(mk(new THREE.CylinderGeometry(.18, .25, .16, 12), STEEL, 0, cy - 1.1, 0));
+    [-.85, Math.PI - .85].forEach((a, i) => {
+      b.add(mk(new THREE.TorusGeometry(.98, .1, 8, 18, 1.7).rotateZ(a), s.acc, 0, cy, 0));
+      b.add(mk(new THREE.BoxGeometry(.36, .18, .18), dark, (i ? -1 : 1) * .76, cy, 0));
+    });
+    flame.position.y = -.2; jet(flame, fc, 0, 0, 1);
+  },
+  /* white shuttle: swept wings, tall window and twin engine pods */
+  shuttle: (b, s, flame, fc) => {
+    b.add(mk(new THREE.LatheGeometry(V2([[0, .3], [.3, .3], [.38, .55], [.4, 1.6], [.36, 1.95], [.3, 2.15]]), 20), s.body));
+    b.add(mk(new THREE.ConeGeometry(.3, .6, 20), s.body, 0, 2.45, 0));
+    b.add(mk(new THREE.CylinderGeometry(.315, .325, .07, 20), NAVY, 0, 2.13, 0));
+    b.add(mk(pill(.36, .66, .05), NAVY, 0, 1.5, .36, {w: .02}));
+    b.add(mk(pill(.24, .54, .05), B(0x35b8ff), 0, 1.5, .385, {line: false}));
+    [-1, 1].forEach(k => {
+      b.add(mk(poly([[.3 * k, 1.75], [1.3 * k, .6], [1.32 * k, .28], [1.0 * k, .42], [.3 * k, .5]], .08), 0xe6e2fa));
+      b.add(mk(new THREE.CylinderGeometry(.19, .19, .5, 12), s.acc, k * .24, .28, .04));
+      b.add(mk(new THREE.SphereGeometry(.19, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), s.acc, k * .24, .53, .04));
+      b.add(mk(new THREE.CylinderGeometry(.12, .16, .12, 10), STEEL, k * .24, -.03, .04));
+      jet(flame, fc, k * .24, .1, .62);
+    });
+  },
+  /* fighter: long nose, big swept wings with a cannon on each tip */
+  fighter: (b, s, flame, fc) => {
+    b.add(mk(new THREE.LatheGeometry(V2([[0, .05], [.2, .05], [.32, .4], [.36, 1.2], [.3, 1.75], [.22, 2.0]]), 18), s.body));
+    b.add(mk(new THREE.ConeGeometry(.22, .85, 18), 0x35b8ff, 0, 2.42, 0));
+    b.add(mk(pill(.3, .82, .05), NAVY, 0, 1.3, .3, {w: .02}));
+    b.add(mk(pill(.18, .68, .05), B(GLASS), 0, 1.3, .325, {line: false}));
+    b.add(mk(new THREE.CylinderGeometry(.2, .26, .2, 14), STEEL, 0, -.05, 0));
+    [-1, 1].forEach(k => {
+      b.add(mk(poly([[.3 * k, 1.6], [1.36 * k, .5], [1.4 * k, .02], [1.18 * k, 0], [.3 * k, .7]], .08), s.acc));
+      b.add(mk(poly([[.3 * k, 1.0], [1.02 * k, .4], [1.02 * k, .2], [.3 * k, .5]], .13), 0x5a36b8, 0, 0, 0, {line: false}));
+      b.add(mk(new THREE.CylinderGeometry(.075, .075, .62, 8), s.acc, k * 1.4, .32, 0, {w: .025}));
+      b.add(mk(new THREE.ConeGeometry(.075, .2, 8), 0xff5b4f, k * 1.4, .73, 0, {w: .025}));
+    });
+    flame.position.y = -.15; jet(flame, fc, 0, 0, 1.1);
+  }
+};
 function makeRocket(spec, face) {
-  spec = spec || {body: 0xf8f8fd, acc: 0xff5b4f};
+  spec = spec || {model: 'rocket', body: 0xf8f8fd, acc: 0xff5b4f};
   const rk = new THREE.Group();
   const rkb = G(rk); rkb.rotation.y = face; rkb.scale.setScalar(spec.scale || 1);
-  const body = G(rkb); if (spec.wide) body.scale.set(spec.wide, 1, spec.wide);
-  const nl = spec.nose || 1;
-  const pts = [[0, 0], [.3, 0], [.36, .15], [.4, .5], [.4, 1.5], [.37, 1.8], [.32, 2.0]].map(p => new THREE.Vector2(...p));
-  body.add(mk(new THREE.LatheGeometry(pts, 22), spec.body));
-  body.add(mk(new THREE.ConeGeometry(.32, .72 * nl, 22), spec.acc, 0, 2.0 + .36 * nl, 0));
-  body.add(mk(new THREE.CylinderGeometry(.41, .41, .13, 22), spec.acc, 0, .6, 0));
-  body.add(mk(new THREE.CylinderGeometry(.2, .29, .22, 16), 0x4a5788, 0, -.1, 0));
-  body.add(mk(new THREE.TorusGeometry(.13, .035, 8, 16), 0x4a5788, 0, 1.35, .39));
-  body.add(mk(new THREE.CircleGeometry(.12, 16), B(0x8ff0ff), 0, 1.35, .405, {line: false}));
-  if (spec.ring) body.add(mk(new THREE.TorusGeometry(.43, .07, 8, 26).rotateX(Math.PI / 2), 0xffc94d, 0, 1.0, 0));
-  const fs = new THREE.Shape();
-  if (spec.sweep) { fs.moveTo(0, 0); fs.lineTo(.5, -.4); fs.lineTo(.42, -.1); fs.lineTo(0, .65); }
-  else { fs.moveTo(0, 0); fs.lineTo(.38, -.15); fs.lineTo(.38, .22); fs.lineTo(0, .75); }
-  fs.closePath();
-  const fg = new THREE.ExtrudeGeometry(fs, {depth: .06, bevelEnabled: false}).translate(0, 0, -.03);
-  const nf = spec.fins || 3;
-  for (let i = 0; i < nf; i++) { const f = G(body); f.rotation.y = i * Math.PI * 2 / nf + .3; f.add(mk(fg, spec.acc, .3, .02, 0)); }
-  if (spec.boosters) [-1, 1].forEach(s => {
-    body.add(mk(new THREE.CylinderGeometry(.15, .15, 1.0, 12), spec.acc, s * .52, .55, 0));
-    body.add(mk(new THREE.ConeGeometry(.15, .32, 12), spec.body, s * .52, 1.21, 0));
-    body.add(mk(new THREE.CylinderGeometry(.1, .14, .14, 10), 0x4a5788, s * .52, -.02, 0));
-  });
   const fc = spec.blue ? [0x4fc8ff, 0xd8f6ff, 0x60c0ff] : [0xff8a3d, 0xfff2a8, 0xffa040];
   const flame = G(rk, 0, -.2, 0);
-  flame.add(new THREE.Mesh(new THREE.ConeGeometry(.27, 1.5, 12).rotateX(Math.PI).translate(0, -.75, 0), B(fc[0], {transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false})));
-  flame.add(new THREE.Mesh(new THREE.ConeGeometry(.15, .95, 10).rotateX(Math.PI).translate(0, -.48, 0), B(fc[1], {transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false})));
-  { const g = glow(fc[2], 2.6, .8); g.position.y = -.4; flame.add(g); }
+  SHIPS[spec.model](G(rkb), spec, flame, fc);
   const fl = new THREE.PointLight(fc[0], 0, 8, 2);
   fl.position.y = -.5; rk.add(fl);
   bake(dyn(rk));
@@ -622,8 +715,10 @@ function makeJupiter() {
   g.rotation.z = .08; g.userData.spin = spin;
   return g;
 }
-const planet = makeSaturn(); sky.add(planet);
-const earth = makeEarth(); sky.add(earth);
+/* the four destinations hang in the base sky: [object, spin speed] */
+const planet = makeSaturn(), earth = makeEarth(), mars = makeMars(), jupiter = makeJupiter();
+const skyPl = [[planet, .08], [earth, .12], [mars, .1], [jupiter, .06]];
+skyPl.forEach(p => sky.add(p[0]));
 
 const starGeo = new THREE.BufferGeometry();
 {
@@ -700,9 +795,13 @@ function resize() {
   if (!placed) {
     cam.updateMatrixWorld();
     const at = (fx, fy) => new THREE.Vector3(fx * vw, fy * vh, -1).applyQuaternion(cam.quaternion).setLength(160);
+    /* spread around the edges, clear of the base and the UI; on a tall screen the free sky is above and below the island */
+    const tall = cam.aspect < 1, k = 160 / 70;
     planet.position.copy(at(Math.min(.66, .92 - .07 / vw), .58));
     earth.position.copy(at(-Math.min(.72, .92 - .03 / vw), .3));
-    planet.scale.setScalar(160 / 70); earth.scale.setScalar(160 / 70);
+    mars.position.copy(at(Math.min(.8, .92 - .04 / vw), tall ? -.6 : -.3));
+    jupiter.position.copy(at(-Math.min(.74, .92 - .052 / vw), tall ? -.48 : -.56));
+    planet.scale.setScalar(k); earth.scale.setScalar(k); mars.scale.setScalar(k * .9); jupiter.scale.setScalar(k * .8);
     placed = true;
   }
   starMat.uniforms.pr.value = renderer.getPixelRatio();
@@ -821,8 +920,7 @@ function draw(t, dt = 0) {
 
   /* sky */
   starMat.uniforms.t.value = t;
-  planet.userData.spin.rotation.y = t * .08;
-  earth.userData.spin.rotation.y = t * .12;
+  for (let i = 0; i < skyPl.length; i++) skyPl[i][0].userData.spin.rotation.y = t * skyPl[i][1];
   sky.position.copy(cam.position);
   const sc = t % 7, cyc = Math.floor(t / 7);
   if (cyc !== snap.userData.c) { snap.userData.c = cyc; snap.quaternion.copy(cam.quaternion); }
@@ -855,21 +953,22 @@ const I18N = {
     tab_travel: 'Travel', tab_hangar: 'Hangar', tab_shop: 'Shop', tab_build: 'Build', tab_missions: 'Missions',
     t_travel: 'Choose a destination', t_hangar: 'Hangar', t_shop: 'Upgrade shop', t_build: 'Expand the base', t_missions: 'Missions',
     lives: 'Lives', agility: 'Agility', dodged: 'Dodged', headingTo: 'Heading to {name}',
-    hintKeys: 'Arrows or WASD: dodge meteors and collect coins', 
+    hintKeys: 'Arrows or WASD: dodge and collect coins · Space: shoot', fire: 'Fire', laser: 'Laser',
     earned: 'You earned', retry: 'Retry', home: 'Back to base',
     musicOn: 'Music: on', musicOff: 'Music: off', soundOn: 'Sound: on', soundOff: 'Sound: off',
     musicTip: 'Music (M)', soundTip: 'Sound (mutes everything)', langSwitch: 'Cambiar a español',
     max: 'max', fpsTip: 'Real FPS and the maximum possible without the screen limit. Tap to measure again', fpsAria: 'Measure maximum FPS',
     noFunds: 'Not enough credits', notDone: 'Mission not completed yet', cheatOn: 'Infinite credits on', cheatOff: 'Infinite credits off',
     equipped: 'Equipped', equip: 'Equip', maxed: 'Maxed', built: 'Built', claimed: 'Claimed',
-    view: 'View {name}', reach: 'Reach {name}', rocketNote: 'Rocket: {name} · {n} lives', launchTo: 'Launch to {name}',
+    view: 'View {name}', reach: 'Reach {name}', rocketNote: 'Ship: {name} · {n} lives', launchTo: 'Launch to {name}',
     liftoff: 'Liftoff!', shieldBroken: 'Shield broken', streakFt: '+5 streak', pwMagnet: 'Magnet', pwShield: 'Shield',
     outOfLives: 'Out of lives', dragOrbit: 'Drag to orbit around it.',
     lossText: 'You made it {pct}% of the way to {name}. You keep {keep}% of your loot.',
     coins: 'Coins', crystals: 'Crystals', streaks: 'Streaks of 10', multiplier: 'Multiplier', arrivalBonus: 'Arrival bonus', livesLeft: 'Lives left',
     rockets: {
-      pioneer: {name: 'Pioneer', perk: 'Balanced'}, hummingbird: {name: 'Hummingbird', perk: 'Agile and small'},
-      bison: {name: 'Bison', perk: 'Tough'}, magpie: {name: 'Magpie', perk: 'Magnet and extra loot'}, comet: {name: 'Comet', perk: 'Rechargeable shield'}
+      pioneer: {name: 'Rocket', perk: 'Balanced'}, hummingbird: {name: 'UFO', perk: 'Agile and small'},
+      bison: {name: 'Driller', perk: 'Tough'}, magpie: {name: 'Orbital pod', perk: 'Magnet and extra loot'}, comet: {name: 'Shuttle', perk: 'Rechargeable shield'},
+      phoenix: {name: 'Fighter', perk: 'Triple laser'}
     },
     upgrades: {magnet: {n: 'Magnet', d: 'Pulls in coins'}, engines: {n: 'Engines', d: 'More speed'}, cargo: {n: 'Cargo hold', d: 'More loot'}},
     buildings: {
@@ -886,7 +985,7 @@ const I18N = {
     missions: {
       r_earth: 'Reach Earth', r_mars: 'Reach Mars', r_jupiter: 'Reach Jupiter', r_saturn: 'Reach Saturn',
       dodge500: 'Dodge 500 meteors', coins300: 'Collect 300 coins', flawless: 'Reach a planet without losing a life',
-      streak40: 'Dodge 40 meteors in a row', build3: 'Build 3 buildings', rockets3: 'Own 3 rockets'
+      streak40: 'Dodge 40 meteors in a row', build3: 'Build 3 buildings', rockets3: 'Own 3 ships'
     }
   },
   es: {
@@ -895,21 +994,22 @@ const I18N = {
     tab_travel: 'Viajar', tab_hangar: 'Hangar', tab_shop: 'Tienda', tab_build: 'Construir', tab_missions: 'Misiones',
     t_travel: 'Elige un destino', t_hangar: 'Hangar', t_shop: 'Tienda de mejoras', t_build: 'Ampliar la base', t_missions: 'Misiones',
     lives: 'Vidas', agility: 'Agilidad', dodged: 'Esquivados', headingTo: 'Rumbo a {name}',
-    hintKeys: 'Flechas o WASD: esquiva meteoritos y recoge monedas', 
+    hintKeys: 'Flechas o WASD: esquiva y recoge monedas · Espacio: dispara', fire: 'Disparar', laser: 'Láser',
     earned: 'Ganaste', retry: 'Reintentar', home: 'Volver a la base',
     musicOn: 'Música: activada', musicOff: 'Música: apagada', soundOn: 'Sonido: activado', soundOff: 'Sonido: apagado',
     musicTip: 'Música (M)', soundTip: 'Sonido (silencia todo)', langSwitch: 'Switch to English',
     max: 'máx', fpsTip: 'FPS reales y máximos posibles sin el límite de la pantalla. Toca para volver a medir', fpsAria: 'Medir los FPS máximos',
     noFunds: 'Saldo insuficiente', notDone: 'Misión sin completar', cheatOn: 'Créditos infinitos activados', cheatOff: 'Créditos infinitos desactivados',
     equipped: 'Equipado', equip: 'Equipar', maxed: 'Máximo', built: 'Listo', claimed: 'Cobrado',
-    view: 'Ver {name}', reach: 'Llega a {name}', rocketNote: 'Cohete: {name} · {n} vidas', launchTo: 'Despegar hacia {name}',
+    view: 'Ver {name}', reach: 'Llega a {name}', rocketNote: 'Nave: {name} · {n} vidas', launchTo: 'Despegar hacia {name}',
     liftoff: '¡Despegue!', shieldBroken: 'Escudo roto', streakFt: '+5 racha', pwMagnet: 'Imán', pwShield: 'Escudo',
     outOfLives: 'Te quedaste sin vidas', dragOrbit: 'Arrastra para rodearlo.',
     lossText: 'Llegaste al {pct} % del camino a {name}. Conservas el {keep} % del botín.',
     coins: 'Monedas', crystals: 'Cristales', streaks: 'Rachas de 10', multiplier: 'Multiplicador', arrivalBonus: 'Bono de llegada', livesLeft: 'Vidas restantes',
     rockets: {
-      pioneer: {name: 'Pionera', perk: 'Equilibrada'}, hummingbird: {name: 'Colibrí', perk: 'Ágil y pequeña'},
-      bison: {name: 'Bisonte', perk: 'Resistente'}, magpie: {name: 'Urraca', perk: 'Imán y botín extra'}, comet: {name: 'Cometa', perk: 'Escudo recargable'}
+      pioneer: {name: 'Cohete', perk: 'Equilibrado'}, hummingbird: {name: 'Ovni', perk: 'Ágil y pequeño'},
+      bison: {name: 'Perforadora', perk: 'Resistente'}, magpie: {name: 'Cápsula orbital', perk: 'Imán y botín extra'}, comet: {name: 'Transbordador', perk: 'Escudo recargable'},
+      phoenix: {name: 'Caza', perk: 'Láser triple'}
     },
     upgrades: {magnet: {n: 'Imán', d: 'Atrae monedas'}, engines: {n: 'Motores', d: 'Más velocidad'}, cargo: {n: 'Bodega', d: 'Más botín'}},
     buildings: {
@@ -926,7 +1026,7 @@ const I18N = {
     missions: {
       r_earth: 'Llega a la Tierra', r_mars: 'Llega a Marte', r_jupiter: 'Llega a Júpiter', r_saturn: 'Llega a Saturno',
       dodge500: 'Esquiva 500 meteoritos', coins300: 'Recoge 300 monedas', flawless: 'Llega a un planeta sin perder vidas',
-      streak40: 'Esquiva 40 meteoritos seguidos', build3: 'Construye 3 edificios', rockets3: 'Consigue 3 cohetes'
+      streak40: 'Esquiva 40 meteoritos seguidos', build3: 'Construye 3 edificios', rockets3: 'Consigue 3 naves'
     }
   }
 };
@@ -949,13 +1049,25 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const dec = x => { const t = String(+x.toFixed(2)); return LANG === 'es' ? t.replace('.', ',') : t; };
 
 /* ---------- game data (texts live in I18N) ---------- */
+/* one ship per level, sorted by price. model = builder in SHIPS; cy/rx = where the model's middle is and how far it leans back
+   in flight (the saucer flies flat). fire = its laser: rate (volleys per second), dmg per bolt, x = muzzle offsets (one bolt
+   each), fan = how much the side bolts open, sp = bolt speed, w/len = bolt thickness and length */
 const ROCKETS = [
-  {id: 'pioneer', body: 0xf8f8fd, acc: 0xff5b4f, lives: 3, sx: 10, hb: .45, inv: 1.6, price: 0},
-  {id: 'hummingbird', body: 0x62e0cf, acc: 0xffd23f, scale: .85, fins: 4, lives: 3, sx: 13, hb: .38, inv: 1.6, price: 450},
-  {id: 'bison', body: 0xff9a3c, acc: 0x7d7f99, wide: 1.25, boosters: true, lives: 5, sx: 8.5, hb: .55, inv: 2.2, price: 900, unlock: 'mars'},
-  {id: 'magpie', body: 0x8d5bd6, acc: 0xffc94d, ring: true, lives: 3, sx: 10.5, hb: .45, inv: 1.6, magnet: 1.2, loot: 1.25, price: 1600, unlock: 'jupiter'},
-  {id: 'comet', body: 0x34315a, acc: 0x4fe3ff, nose: 1.4, sweep: true, blue: true, lives: 4, sx: 12.5, hb: .4, inv: 1.6, shieldRegen: 20, price: 3000, unlock: 'saturn'}
+  {id: 'pioneer', model: 'rocket', body: 0xf8f8fd, acc: 0xff5b4f, lives: 3, sx: 10, hb: .45, inv: 1.6, price: 0,
+    fire: {rate: 2.2, dmg: 1, x: [0], sp: 90, w: .9, len: 2.2}},
+  {id: 'hummingbird', model: 'saucer', body: 0x8a5cf0, acc: 0x4fc8ff, scale: .9, cy: .45, rx: 1.12, lives: 3, sx: 13, hb: .42, inv: 1.6, price: 450,
+    fire: {rate: 4, dmg: 1, x: [0], sp: 115, w: .9, len: 2.6}},
+  {id: 'bison', model: 'drill', body: 0xffb62e, acc: 0x8d93b5, lives: 5, sx: 8.5, hb: .55, inv: 2.2, price: 900, unlock: 'mars',
+    fire: {rate: 1.6, dmg: 3, x: [0], sp: 95, w: 2.1, len: 3}},
+  {id: 'magpie', model: 'pod', body: 0x9b5de5, acc: 0xf4f2ff, cy: 1.1, lives: 3, sx: 10.5, hb: .45, inv: 1.6, magnet: 1.2, loot: 1.25, price: 1600, unlock: 'jupiter',
+    fire: {rate: 2.6, dmg: 1, x: [-.6, .6], sp: 115, w: 1.2, len: 3}},
+  {id: 'comet', model: 'shuttle', body: 0xf4f4fc, acc: 0x8a5cf0, blue: true, lives: 4, sx: 12.5, hb: .4, inv: 1.6, shieldRegen: 20, price: 3000, unlock: 'saturn',
+    fire: {rate: 3.6, dmg: 1, x: [-.7, .7], sp: 135, w: 1.4, len: 3.8}},
+  {id: 'phoenix', model: 'fighter', body: 0x7a4fe0, acc: 0xffc533, scale: .92, lives: 4, sx: 13, hb: .42, inv: 1.6, price: 5000, unlock: 'saturn',
+    fire: {rate: 4.4, dmg: 1, x: [-.85, 0, .85], sp: 155, w: 1.6, len: 4.6}}
 ];
+ROCKETS.forEach((r, i) => { r.lvl = i + 1; r.fire.dps = r.fire.rate * r.fire.dmg * r.fire.x.length; });
+const DPS_MAX = Math.max(...ROCKETS.map(r => r.fire.dps));
 const RK = Object.fromEntries(ROCKETS.map(r => [r.id, r]));
 const UPG = [
   {id: 'magnet', v: [0, .3, .6, 1]},
@@ -972,13 +1084,13 @@ const BLD = [
 ];
 const MINE = {rate: [0, 4, 8, 12], cap: [0, 100, 200, 300]};
 const DORDER = ['earth', 'mars', 'jupiter', 'saturn'];
-/* rew = reward shown on the card; dur = seconds of flight; spd/acc = meteor speed; int = spawn interval; mult = loot multiplier;
+/* rew = reward shown on the card; hp = how much tougher its meteors are against lasers; dur = seconds of flight; spd/acc = meteor speed; int = spawn interval; mult = loot multiplier;
    px/py/s0/s1 = where the planet sits and grows during the flight; S/R = planet scale and orbit radius on arrival */
 const DEST = {
-  earth: {id: 'earth', rew: 150, dur: 40, spd: 36, acc: 18, int: .62, rMin: .55, rMax: 1.45, mult: 1, bonus: 40, unlock: null, px: -10, py: 5, s0: .9, s1: 2.6, S: 5, R: 14},
-  mars: {id: 'mars', rew: 270, dur: 48, spd: 37, acc: 21, int: .56, rMin: .55, rMax: 1.55, mult: 1.5, bonus: 80, unlock: 'earth', px: 10, py: 4, s0: 1.2, s1: 3.4, S: 6, R: 13},
-  jupiter: {id: 'jupiter', rew: 420, dur: 55, spd: 39, acc: 24, int: .5, rMin: .55, rMax: 1.65, mult: 2, bonus: 130, unlock: 'mars', px: -11, py: 5, s0: .45, s1: 1.5, S: 4, R: 19},
-  saturn: {id: 'saturn', rew: 680, dur: 60, spd: 40, acc: 26, int: .46, rMin: .55, rMax: 1.7, mult: 3, bonus: 200, unlock: 'jupiter', px: 11, py: 5, s0: .5, s1: 1.6, S: 4, R: 24}
+  earth: {id: 'earth', hp: 1, rew: 150, dur: 40, spd: 36, acc: 18, int: .62, rMin: .55, rMax: 1.45, mult: 1, bonus: 40, unlock: null, px: -10, py: 5, s0: .9, s1: 2.6, S: 5, R: 14},
+  mars: {id: 'mars', hp: 1.25, rew: 270, dur: 48, spd: 37, acc: 21, int: .56, rMin: .55, rMax: 1.55, mult: 1.5, bonus: 80, unlock: 'earth', px: 10, py: 4, s0: 1.2, s1: 3.4, S: 6, R: 13},
+  jupiter: {id: 'jupiter', hp: 1.6, rew: 420, dur: 55, spd: 39, acc: 24, int: .5, rMin: .55, rMax: 1.65, mult: 2, bonus: 130, unlock: 'mars', px: -11, py: 5, s0: .45, s1: 1.5, S: 4, R: 19},
+  saturn: {id: 'saturn', hp: 2, rew: 680, dur: 60, spd: 40, acc: 26, int: .46, rMin: .55, rMax: 1.7, mult: 3, bonus: 200, unlock: 'jupiter', px: 11, py: 5, s0: .5, s1: 1.6, S: 4, R: 24}
 };
 const MISSIONS = [
   {id: 'r_earth', goal: 1, get: () => SV.reached.earth, rew: 50},
@@ -1033,6 +1145,7 @@ let lives = 3, maxLives = 3, prog = 0, dodged = 0, invul = 0, spawnT = 0, shake 
 let combo = 0, bestRun = 0, coinsRun = 0, crystRun = 0, streakRun = 0, hitRun = false;
 let coinT = 0, crystT = 0, powT = 0, shieldOn = false, shieldSrc = '', shieldT = 0, regenT = 0, lastPw = '';
 const pw = {magnet: 0, x2: 0};
+let fireKey = false, firePtr = null, fireT = 0, muzT = 0;
 const tmpV = new THREE.Vector3(), look = new THREE.Vector3(), camGoal = new THREE.Vector3(), launchOff = new THREE.Vector3(), savedPos = new THREE.Vector3();
 const UPGV = Object.fromEntries(UPG.map(u => [u.id, u.v]));
 const upv = id => UPGV[id][SV.upgrades[id]];
@@ -1059,7 +1172,18 @@ ctl2.addEventListener('start', () => { ctl2.autoRotate = false; });
 
 const ship = G(S2);
 const shipHold = G(ship); shipHold.rotation.x = -Math.PI / 2;
-let R2 = makeRocket(null, 0); R2.id = 'pioneer'; R2.rk.position.y = -1.3; shipHold.add(R2.rk);
+let R2 = null;
+/* puts the equipped model in the flight scene, centered on the ship and leaning as its spec says */
+function setShip(spec) {
+  if (R2 && R2.id === spec.id) return;
+  if (R2) { shipHold.remove(R2.rk); unbake(R2.rk); }
+  R2 = makeRocket(spec, 0); R2.id = spec.id;
+  const cy = (spec.cy || 1.3) * (spec.scale || 1), rx = spec.rx || 0;
+  R2.rk.rotation.x = rx; R2.rk.position.set(0, -cy * Math.cos(rx), -cy * Math.sin(rx));
+  shipHold.add(R2.rk);
+}
+setShip(rspec);
+const muzzle = glow(0xff2030, 2, .9); muzzle.material.blending = THREE.NormalBlending; muzzle.position.z = -1.7; muzzle.visible = false; ship.add(muzzle);
 const bubble = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), B(0x6fd8ff, {transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false}));
 bubble.scale.set(1.2, 1.2, 2.1); bubble.visible = false; ship.add(bubble);
 /* aim ring: marks the ship's lane far ahead, so a meteor that crosses it is on a collision course */
@@ -1102,13 +1226,14 @@ for (let i = 0; i < 50; i++) {
   const m = mk(metGeos[i % 3], mat, 0, 0, 0, {w: .05, cast: false, recv: false});
   h.add(m);
   if (i % 3 === 0) { const g = glow(0xff8a3d, 3.4, .5); g.position.z = -.5; h.add(g); }
-  mets.push({h, m, mat, on: false, seen: false, r: 1, vz: 0, vx: 0, vy: 0, sx: 0, sy: 0});
+  mets.push({h, m, mat, on: false, seen: false, r: 1, hp: 1, fl: 0, vz: 0, vx: 0, vy: 0, sx: 0, sy: 0});
 }
 function spawn() {
   const m = mets.find(m => !m.on); if (!m) return;
   const aim = Math.random() < .45;
   m.on = true; m.seen = false; m.h.visible = true;
   m.r = rand(cfg.rMin, cfg.rMax);
+  m.hp = Math.ceil((m.r < .8 ? 1 : m.r < 1.1 ? 2 : m.r < 1.4 ? 3 : 4) * cfg.hp); m.fl = 0; m.m.scale.setScalar(1);   // bigger rocks take more laser hits
   m.h.scale.setScalar(m.r);
   m.h.position.set(
     aim ? ship.position.x + (Math.random() - .5) * 2.5 : (Math.random() * 2 - 1) * bx * 1.2,
@@ -1226,6 +1351,107 @@ function stepParts(dt) {
     q.m.position.addScaledVector(q.v, dt);
     q.m.scale.setScalar(1.6 * (1 - p) + .2); q.m.material.opacity = 1 - p;
   });
+}
+
+/* rock shards thrown when a laser breaks a meteor */
+const frags = [];
+for (let i = 0; i < 36; i++) {
+  const m = new THREE.Mesh(metGeos[1], M(metCols[i % 3]));
+  m.visible = false; S2.add(m); frags.push({m, v: new THREE.Vector3(), life: 0, max: 1, s: 1, rx: 0, ry: 0});
+}
+function shatter(p, r) {
+  let k = 0;
+  for (const q of frags) {
+    if (q.m.visible) continue;
+    q.m.visible = true; q.m.position.copy(p);
+    q.v.set(Math.random() - .5, Math.random() - .5, 0).normalize().multiplyScalar(3 + Math.random() * 6); q.v.z = 14 + Math.random() * 16;
+    q.life = 0; q.max = .45 + Math.random() * .35; q.s = r * (.22 + Math.random() * .2);
+    q.rx = (Math.random() - .5) * 14; q.ry = (Math.random() - .5) * 14;
+    if (++k >= 5) break;
+  }
+}
+function stepFrags(dt) {
+  for (let i = 0; i < frags.length; i++) {
+    const q = frags[i]; if (!q.m.visible) continue;
+    q.life += dt; const p = q.life / q.max;
+    if (p >= 1) { q.m.visible = false; continue; }
+    q.m.position.addScaledVector(q.v, dt);
+    q.m.rotation.x += q.rx * dt; q.m.rotation.y += q.ry * dt;
+    q.m.scale.setScalar(q.s * (1 - p * p));
+  }
+}
+
+/* lasers: red bolts that fly forward (-z), drawn as two instanced meshes that share one matrix buffer: a soft red halo
+   and, on top, a solid red body with a hot core (same geometry, vertex colors; drawn in that order with no depth write).
+   Plain blending instead of additive keeps them red over the purple sky. Each bolt only differs in its matrix */
+const NL = 48, lasers = [];
+const lasGeo = layers => {
+  const parts = layers.map(([r, c]) => [new THREE.CylinderGeometry(r * .25, r, 1, 6).rotateX(Math.PI / 2).toNonIndexed(), new THREE.Color(c)]);
+  const n = parts.reduce((a, q) => a + q[0].attributes.position.count, 0), pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  let o = 0;
+  parts.forEach(([g, c]) => { pos.set(g.attributes.position.array, o * 3); for (let i = 0; i < g.attributes.position.count; i++, o++) col.set([c.r, c.g, c.b], o * 3); });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return g;
+};
+const lasMesh = new THREE.InstancedMesh(lasGeo([[.11, 0xff1020], [.05, 0xffb8a4]]), new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, depthWrite: false, fog: false}), NL);
+const lasHalo = new THREE.InstancedMesh(lasGeo([[.26, 0xff0a1e]]), new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, opacity: .3, depthWrite: false, fog: false}), NL);
+lasHalo.instanceMatrix = lasMesh.instanceMatrix;
+lasMesh.frustumCulled = lasHalo.frustumCulled = false; lasMesh.count = lasHalo.count = 0; lasMesh.renderOrder = 1;
+S2.add(lasHalo, lasMesh);
+for (let i = 0; i < NL; i++) lasers.push({on: false, x: 0, y: 0, z: 0, vx: 0, sp: 0, w: 1, len: 1, dmg: 1});
+const _lp = new THREE.Vector3(), _lq = new THREE.Quaternion(), _ls = new THREE.Vector3(), _lm = new THREE.Matrix4();
+function shoot() {
+  const f = rspec.fire;
+  for (let i = 0; i < f.x.length; i++) {
+    let b = null;
+    for (let j = 0; j < NL; j++) if (!lasers[j].on) { b = lasers[j]; break; }
+    if (!b) break;
+    const x = f.x[i];
+    b.on = true; b.x = ship.position.x + x; b.y = ship.position.y; b.z = x ? -.6 : -1.8;
+    b.vx = Math.sign(x) * (f.fan || 0); b.sp = f.sp; b.w = f.w; b.len = f.len; b.dmg = f.dmg;
+  }
+  muzT = .07; sfx('laser', rspec.lvl);
+}
+/* a meteor that passes the ship or gets shot down counts the same: one more dodged, one more for the streak */
+function cleared() {
+  dodged++; combo++; bestRun = Math.max(bestRun, combo);
+  if (combo % 10 === 0) { streakRun++; floatTxt(tr('streakFt'), ship.position, 'st'); updLoot(); sfx('streak'); }
+  $('dodged').textContent = dodged;
+}
+function zap(m, dmg) {
+  m.hp -= dmg;
+  if (m.hp > 0) { m.fl = .12; boom(m.h.position, 2, 5); sfx('tink'); return; }
+  m.on = false; m.h.visible = false;
+  boom(m.h.position, 6, 7); shatter(m.h.position, m.r); sfx('pop');
+  if (mode === 'flight' && !m.seen) cleared();
+}
+function stepLasers(dt, spd) {
+  let n = 0;
+  for (let i = 0; i < NL; i++) {
+    const b = lasers[i]; if (!b.on) continue;
+    const z0 = b.z; b.z -= b.sp * dt; b.x += b.vx * dt;
+    if (b.z < -75) { b.on = false; continue; }   // short range: big rocks still have to be dodged by weak ships
+    /* swept test along z: the bolt and the meteor close in fast, so compare where each was and where it is now */
+    for (let j = 0; j < mets.length; j++) {
+      const m = mets[j]; if (!m.on) continue;
+      const p = m.h.position, dx = p.x - b.x, dy = p.y - b.y, rr = m.r * .9 + b.w * .11;
+      if (dx * dx + dy * dy > rr * rr || p.z + m.r < b.z - b.len || p.z - m.r - (spd + m.vz) * dt > z0) continue;
+      b.on = false; zap(m, b.dmg); break;
+    }
+    if (!b.on) continue;
+    _lq.set(0, Math.sin(-b.vx / b.sp / 2), 0, 1).normalize();
+    lasMesh.setMatrixAt(n++, _lm.compose(_lp.set(b.x, b.y, b.z - b.len / 2), _lq, _ls.set(b.w, b.w, b.len)));
+  }
+  lasMesh.count = lasHalo.count = n; lasMesh.instanceMatrix.needsUpdate = true;
+}
+/* clears everything flying around between runs; `btn` shows the touch fire button */
+function clearFx(btn) {
+  parts.forEach(q => { q.m.visible = false; });
+  frags.forEach(q => { q.m.visible = false; });
+  lasers.forEach(b => { b.on = false; });
+  lasMesh.count = lasHalo.count = 0; fireT = 0; muzT = 0; muzzle.visible = false;
+  firePtr = null; fireBtn.classList.remove('on'); show('fire', !!btn && touchUI);
 }
 
 /* ---------- base buildings ---------- */
@@ -1468,6 +1694,14 @@ const SFX = {
   hit: t => { noise(t, .45, {f: 2200, f2: 180, g: .45}); tone(150, t, .4, {f2: 45, g: .5}); },
   shield: t => { tone(1500, t, .35, {type: 'triangle', f2: 600, g: .14}); noise(t, .3, {type: 'highpass', f: 3500, g: .16}); },
   boom: t => { noise(t, 1.4, {f: 1400, f2: 70, g: .55}); tone(110, t, 1.1, {f2: 30, g: .55}); },
+  /* laser: a soft falling zap; k = ship level, each level a little lower and fuller */
+  laser: (t, k = 1) => {
+    tone(1500 - k * 110, t, .14, {type: 'triangle', f2: 240, glide: .11, g: .05 + k * .005});
+    if (k > 2) tone(760 - k * 40, t, .12, {type: 'sawtooth', f2: 110, glide: .1, g: .012 + k * .003});
+    if (k > 4) noise(t, .07, {type: 'highpass', f: 5200, g: .03});
+  },
+  tink: t => { tone(620, t, .07, {type: 'triangle', f2: 380, g: .07}); noise(t, .05, {type: 'highpass', f: 4000, g: .04}); },
+  pop: t => { noise(t, .3, {f: 2000, f2: 220, g: .24}); tone(230, t, .24, {f2: 70, g: .22}); tone(900, t, .1, {type: 'triangle', f2: 420, g: .05}); },
   beep: t => tone(660, t, .2, {type: 'triangle', g: .16}),
   go: t => { tone(990, t, .5, {type: 'triangle', g: .16}); tone(1320, t, .5, {g: .08}); },
   launch: t => { noise(t, 4.2, {f: 220, f2: 1600, glide: 2.5, g: .32, a: .8, hold: 1.6}); tone(55, t, 3.5, {type: 'sawtooth', f2: 90, g: .07, a: .6, hold: 1.4}); },
@@ -1485,7 +1719,7 @@ const SFX = {
   nope: t => { tone(240, t, .12, {type: 'square', g: .045}); tone(180, t + .1, .2, {type: 'square', g: .045}); },
   collect: t => { for (let i = 0; i < 5; i++) { tone(988 * (1 + i * .06), t + i * .07, .08, {type: 'triangle', g: .1}); tone(1319 * (1 + i * .06), t + i * .07 + .05, .2, {type: 'triangle', g: .09}); } }
 };
-function sfx(name) { if (!ac || !AUD.sfx || ac.state !== 'running') return; SFX[name](ac.currentTime + .01); }
+function sfx(name, a) { if (!ac || !AUD.sfx || ac.state !== 'running') return; SFX[name](ac.currentTime + .01, a); }
 function engineOn() {
   if (!ac || engine) return;
   const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
@@ -1524,6 +1758,13 @@ addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) { audioIn
 
 /* ---------- UI ---------- */
 const coarse = matchMedia('(pointer: coarse)').matches;
+/* the fire button is for touch screens: known from the start on phones, or learned at the first real touch on hybrids */
+let touchUI = coarse;
+const fireBtn = $('fire');
+addEventListener('pointerdown', e => {
+  if (touchUI || e.pointerType !== 'touch') return;
+  touchUI = true; if (mode === 'flight') show('fire', true);
+}, {capture: true, passive: true});
 const show = (id, on) => { $(id).hidden = !on; };
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 2.8 4.5 6.6 4.5c2.2 0 3.7 1.3 4.4 2.6.7-1.3 2.2-2.6 4.4-2.6 3.8 0 5.7 4.1 4.2 7.4C19.5 16.4 12 21 12 21z"/></svg>';
 function renderHearts() { $('hearts').innerHTML = HEART.repeat(maxLives); setLives(lives); }
@@ -1706,7 +1947,7 @@ const SHEETS = {
     else if (own) b = `<button class="btn alt" data-act="equip" data-id="${r.id}">${tr('equip')}</button>`;
     else if (!ok) b = `<span class="lockt">${LOCK}${item('dest', r.unlock).n}</span>`;
     else b = price(r.price, 'buyr', r.id);
-    return `<div class="card hc${hsel === r.id ? ' sel' : ''}" data-act="hsel" data-id="${r.id}" tabindex="0" role="button" aria-label="${tr('view', {name: rt.name})}">${thumb('r_' + r.id)}<div class="info"><b>${rt.name}</b><small>${rt.perk}</small>${stat(tr('lives'), r.lives / 5)}${stat(tr('agility'), r.sx / 13)}</div>${b}</div>`;
+    return `<div class="card hc${hsel === r.id ? ' sel' : ''}" data-act="hsel" data-id="${r.id}" tabindex="0" role="button" aria-label="${tr('view', {name: rt.name})}">${thumb('r_' + r.id)}<div class="info"><b>${rt.name}</b><small>${rt.perk}</small>${stat(tr('lives'), r.lives / 5)}${stat(tr('agility'), r.sx / 13)}${stat(tr('laser'), Math.sqrt(r.fire.dps / DPS_MAX))}</div>${b}</div>`;
   }).join(''),
   shop: () => UPG.map(u => {
     const l = SV.upgrades[u.id], ut = item('upgrades', u.id);
@@ -1811,13 +2052,30 @@ $('cred').parentElement.addEventListener('click', () => {
 /* controls */
 const keys = {};
 const KM = {ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd'};
+/* Space fires while it is held. Away from the base its default action is cancelled so it neither scrolls nor presses a focused button */
+const flightKeys = () => mode === 'launch' || mode === 'flight' || mode === 'arriving';
 addEventListener('keydown', e => {
   const k = KM[e.code];
   if (k) { keys[k] = true; if (mode !== 'base') e.preventDefault(); }
+  if (e.code === 'Space') { fireKey = true; if (flightKeys()) e.preventDefault(); }
   if (e.code === 'Escape' && tab) closeSheet();
 });
-addEventListener('keyup', e => { const k = KM[e.code]; if (k) keys[k] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+addEventListener('keyup', e => {
+  const k = KM[e.code]; if (k) keys[k] = false;
+  if (e.code === 'Space') { fireKey = false; if (flightKeys()) e.preventDefault(); }
+});
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; fireKey = false; });
+/* touch fire button: its own element, so it never starts a steering drag; it keeps its pointer while the other thumb steers */
+fireBtn.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (firePtr !== null || mode !== 'flight') return;
+  firePtr = e.pointerId; fireBtn.classList.add('on'); hideGesture();
+  try { fireBtn.setPointerCapture(e.pointerId); } catch (_) {}
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => fireBtn.addEventListener(ev, e => {
+  if (e.pointerId === firePtr) { firePtr = null; fireBtn.classList.remove('on'); }
+}));
+fireBtn.addEventListener('contextmenu', e => e.preventDefault());
 /* drag steering (touch, pen or mouse): drag anywhere and the ship follows the finger's movement, like a trackpad.
    One pixel of finger travel moves the ship DRAG_GAIN pixels on screen, so a short thumb swipe crosses the lane. */
 const DRAG_GAIN = 1.4, CAM_FOLLOW = .4;
@@ -1873,11 +2131,12 @@ function startFlight() {
   pw.magnet = 0; pw.x2 = 0; shieldOn = !!rspec.shieldRegen; shieldSrc = shieldOn ? 'perk' : ''; shieldT = 0; regenT = 0; lastPw = '';
   coinT = 1.2; crystT = rand(5, 9); powT = powInt() * .6;
   renderHearts(); $('dodged').textContent = '0'; updLoot(); pbarEl.style.width = '0%'; pbLast = 0; $('pws').innerHTML = '';
-  if (R2.id !== rspec.id) { shipHold.remove(R2.rk); unbake(R2.rk); R2 = makeRocket(rspec, 0); R2.id = rspec.id; R2.rk.position.y = -1.3; shipHold.add(R2.rk); }
+  setShip(rspec);
   S2.add(ship); ship.position.set(0, 0, 0); ship.rotation.set(0, 0, 0); ship.visible = true;
   mets.forEach(m => { m.on = false; m.h.visible = false; });
   pk.forEach(offPick);
-  parts.forEach(q => { q.m.visible = false; });
+  clearFx(true);
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // Space must not press a button
   streaks.visible = true;
   for (const k in PL) PL[k].visible = k === choice;
   ctl2.enabled = false; ctl2.autoRotate = false;
@@ -1904,7 +2163,7 @@ function hit(m) {
   lives--; setLives(lives); invul = rspec.inv; shake = .8; combo = 0; hitRun = true;
   $('flash').animate([{opacity: .55}, {opacity: 0}], {duration: 450});
   if (lives <= 0) {
-    mode = 'over'; ship.visible = false; engineOff();
+    mode = 'over'; ship.visible = false; engineOff(); show('fire', false);
     boom(ship.position, 50, 10);
     setTimeout(() => finishRun(false), 1100);
   }
@@ -1913,7 +2172,7 @@ function setupArrive() {
   mode = 'explore'; engineOff();
   mets.forEach(m => { m.on = false; m.h.visible = false; });
   pk.forEach(offPick);
-  parts.forEach(q => { q.m.visible = false; });
+  clearFx();
   streaks.visible = false;
   cfg.obj.position.set(0, 0, 0); cfg.obj.scale.setScalar(cfg.S);
   orb.rotation.set(.22, 0, 0); orb.add(ship);
@@ -1950,7 +2209,7 @@ function finishRun(win) {
   lastRun = {win, id: cfg.id, mult, bonus: r.bonus, lifeB: r.lifeB, coins: coinsRun, cryst: crystRun, streaks: streakRun,
     pct: Math.round(prog * 100), keep: SV.buildings.bank ? 75 : 50};
   renderResult();
-  show('again', !win); show('hud', false); show('gest', false); aimRing.visible = false; drag.id = null; show('msg', true);
+  show('again', !win); show('hud', false); show('gest', false); show('fire', false); aimRing.visible = false; drag.id = null; firePtr = null; show('msg', true);
   const t0 = performance.now();
   const step = () => {
     const k = Math.min(1, (performance.now() - t0) / 900);
@@ -1963,7 +2222,7 @@ function goHome() {
   fadeTo(() => {
     mode = 'base'; ctl2.enabled = false; engineOff();
     cam.position.copy(savedPos); ctl.target.copy(TGT); ctl.enabled = true; idle = 0; ctl.update();
-    show('msg', false); show('hud', false); show('gest', false); show('top', true); show('bar', true);
+    show('msg', false); show('hud', false); show('gest', false); show('top', true); show('bar', true); clearFx();
     $('count').textContent = ''; cv.style.cursor = '';
     applySave();
   });
@@ -1976,7 +2235,9 @@ function drawFlight(t, dt) {
   if (mode === 'flight') {
     prog = Math.min(1, prog + dt / cfg.dur);
     const pb = Math.round(prog * 400); if (pb !== pbLast) { pbLast = pb; pbarEl.style.width = pb / 4 + '%'; }
-    if (prog >= 1) { mode = 'arriving'; fadeTo(setupArrive); }
+    if (prog >= 1) { mode = 'arriving'; show('fire', false); fadeTo(setupArrive); }
+    fireT -= dt;
+    if ((fireKey || firePtr !== null) && fireT <= 0) { shoot(); fireT = 1 / rspec.fire.rate; }
     if (pw.magnet > 0) pw.magnet -= dt;
     if (pw.x2 > 0) pw.x2 -= dt;
     if (shieldOn && shieldSrc === 'pw') { shieldT -= dt; if (shieldT <= 0) { shieldOn = false; if (rspec.shieldRegen) regenT = rspec.shieldRegen; } }
@@ -2022,6 +2283,7 @@ function drawFlight(t, dt) {
       const p = m.h.position, z0 = p.z;
       p.z += (spd + m.vz) * dt; p.x += m.vx * dt; p.y += m.vy * dt;
       m.m.rotation.x += m.sx * dt; m.m.rotation.y += m.sy * dt;
+      if (m.fl > 0) { m.fl -= dt; m.m.scale.setScalar(1 + Math.max(0, m.fl) * 1.4); }   // a laser hit that did not break it
       if (mode === 'flight' && invul <= 0) {
         const dx = p.x - ship.position.x, dy = p.y - ship.position.y, rr = m.r * .85 + rspec.hb;
         if (dx * dx + dy * dy < rr * rr && p.z > -1.4 - m.r * .8 && z0 < 1.6 + m.r * .8) { hit(m); continue; }
@@ -2029,11 +2291,7 @@ function drawFlight(t, dt) {
       if (!m.seen && p.z > 2) {
         m.seen = true;
         if (mode === 'flight' && Math.abs(p.x - ship.position.x) < 2.6 && Math.abs(p.y - ship.position.y) < 2.2) sfx('whoosh');
-        if (mode === 'flight') {
-          dodged++; combo++; bestRun = Math.max(bestRun, combo);
-          if (combo % 10 === 0) { streakRun++; floatTxt(tr('streakFt'), ship.position, 'st'); updLoot(); sfx('streak'); }
-          $('dodged').textContent = dodged;
-        }
+        if (mode === 'flight') cleared();
       }
       if (p.z > 25) { m.on = false; m.h.visible = false; }
     }
@@ -2054,6 +2312,7 @@ function drawFlight(t, dt) {
       }
       if (p.z > 20) offPick(q);
     }
+    stepLasers(dt, spd);
     stepStreaks(dt, spd);
     cfg.obj.position.set(cfg.px, cfg.py, -140 + prog * 80);
     cfg.obj.scale.setScalar(cfg.s0 + prog * cfg.s1);
@@ -2070,7 +2329,8 @@ function drawFlight(t, dt) {
     if (!benching) ctl2.update();
   }
   cfg.obj.userData.spin.rotation.y += dt * .1;
-  stepParts(dt);
+  if (muzT > 0) { muzT -= dt; muzzle.visible = muzT > 0 && ship.visible; }
+  stepParts(dt); stepFrags(dt);
   sky2.position.copy(cam2.position);
   renderer.render(S2, cam2);
 }
