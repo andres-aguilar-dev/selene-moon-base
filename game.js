@@ -855,8 +855,7 @@ const I18N = {
     tab_travel: 'Travel', tab_hangar: 'Hangar', tab_shop: 'Shop', tab_build: 'Build', tab_missions: 'Missions',
     t_travel: 'Choose a destination', t_hangar: 'Hangar', t_shop: 'Upgrade shop', t_build: 'Expand the base', t_missions: 'Missions',
     lives: 'Lives', agility: 'Agility', dodged: 'Dodged', headingTo: 'Heading to {name}',
-    hintKeys: 'Arrows or WASD: dodge meteors and collect coins', hintTouch: 'Use the on-screen arrows to dodge meteors and collect coins',
-    up: 'Up', left: 'Left', down: 'Down', right: 'Right',
+    hintKeys: 'Arrows or WASD: dodge meteors and collect coins', 
     earned: 'You earned', retry: 'Retry', home: 'Back to base',
     musicOn: 'Music: on', musicOff: 'Music: off', soundOn: 'Sound: on', soundOff: 'Sound: off',
     musicTip: 'Music (M)', soundTip: 'Sound (mutes everything)', langSwitch: 'Cambiar a español',
@@ -896,8 +895,7 @@ const I18N = {
     tab_travel: 'Viajar', tab_hangar: 'Hangar', tab_shop: 'Tienda', tab_build: 'Construir', tab_missions: 'Misiones',
     t_travel: 'Elige un destino', t_hangar: 'Hangar', t_shop: 'Tienda de mejoras', t_build: 'Ampliar la base', t_missions: 'Misiones',
     lives: 'Vidas', agility: 'Agilidad', dodged: 'Esquivados', headingTo: 'Rumbo a {name}',
-    hintKeys: 'Flechas o WASD: esquiva meteoritos y recoge monedas', hintTouch: 'Usa las flechas de la pantalla para esquivar meteoritos y recoger monedas',
-    up: 'Arriba', left: 'Izquierda', down: 'Abajo', right: 'Derecha',
+    hintKeys: 'Flechas o WASD: esquiva meteoritos y recoge monedas', 
     earned: 'Ganaste', retry: 'Reintentar', home: 'Volver a la base',
     musicOn: 'Música: activada', musicOff: 'Música: apagada', soundOn: 'Sonido: activado', soundOff: 'Sonido: apagado',
     musicTip: 'Música (M)', soundTip: 'Sonido (silencia todo)', langSwitch: 'Switch to English',
@@ -1064,6 +1062,9 @@ const shipHold = G(ship); shipHold.rotation.x = -Math.PI / 2;
 let R2 = makeRocket(null, 0); R2.id = 'pioneer'; R2.rk.position.y = -1.3; shipHold.add(R2.rk);
 const bubble = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), B(0x6fd8ff, {transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false}));
 bubble.scale.set(1.2, 1.2, 2.1); bubble.visible = false; ship.add(bubble);
+/* aim ring: marks the ship's lane far ahead, so a meteor that crosses it is on a collision course */
+const aimRing = new THREE.Mesh(new THREE.RingGeometry(.8, .95, 40), B(0xffffff, {transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false}));
+aimRing.visible = false; S2.add(aimRing);
 const orb = G(S2);
 
 const PL = {earth: makeEarth(), mars: makeMars(), jupiter: makeJupiter(), saturn: makeSaturn()};
@@ -1788,11 +1789,31 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const k = KM[e.code]; if (k) keys[k] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-document.querySelectorAll('.pad button').forEach(b => {
-  const k = b.dataset.k, off = () => { keys[k] = false; };
-  b.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, off));
+/* drag steering (touch, pen or mouse): drag anywhere and the ship follows the finger's movement, like a trackpad.
+   One pixel of finger travel moves the ship DRAG_GAIN pixels on screen, so a short thumb swipe crosses the lane. */
+const DRAG_GAIN = 1.4, CAM_FOLLOW = .4;
+const drag = {id: null, x: 0, y: 0, tx: 0, ty: 0};
+cv.addEventListener('pointerdown', e => {
+  if (mode !== 'flight' || drag.id !== null) return;
+  drag.id = e.pointerId; drag.x = e.clientX; drag.y = e.clientY;
+  drag.tx = ship.position.x; drag.ty = ship.position.y;
+  hideGesture();
 });
+addEventListener('pointermove', e => {
+  if (e.pointerId !== drag.id) return;
+  /* world units per screen pixel at the ship's depth; the camera follows part of the motion, so divide that part out */
+  const k = DRAG_GAIN * 2 * 9 * Math.tan(THREE.MathUtils.degToRad(cam2.fov / 2)) / innerHeight / (1 - CAM_FOLLOW);
+  drag.tx = THREE.MathUtils.clamp(drag.tx + (e.clientX - drag.x) * k, -bx, bx);
+  drag.ty = THREE.MathUtils.clamp(drag.ty - (e.clientY - drag.y) * k, -by, by);
+  drag.x = e.clientX; drag.y = e.clientY;
+});
+['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, e => { if (e.pointerId === drag.id) drag.id = null; }));
+
+/* gesture hint: animated arrows shown at the start of each flight on touch screens, gone at the first touch */
+function hideGesture() {
+  const g = $('gest'); if (g.hidden || g.classList.contains('off')) return;
+  g.classList.add('off'); setTimeout(() => { g.hidden = true; }, 400);
+}
 
 /* ---------- game flow ---------- */
 function startLaunch() {
@@ -1833,8 +1854,11 @@ function startFlight() {
   ctl2.enabled = false; ctl2.autoRotate = false;
   $('count').textContent = '';
   $('dest-name').textContent = tr('headingTo', {name: item('dest', cfg.id).name});
-  show('hud', true); show('msg', false); show('pad', coarse); show('top', false); show('bar', false);
-  $('fhint').classList.remove('off'); clearTimeout(hintT); hintT = setTimeout(() => $('fhint').classList.add('off'), 4500);
+  show('hud', true); show('msg', false); show('top', false); show('bar', false);
+  drag.id = null; aimRing.visible = true;
+  clearTimeout(hintT);
+  if (coarse) { $('fhint').classList.add('off'); $('gest').classList.remove('off'); show('gest', true); }
+  else { $('fhint').classList.remove('off'); hintT = setTimeout(() => $('fhint').classList.add('off'), 4500); }
   cv.style.cursor = 'default';
 }
 let hintT = 0, pbLast = 0;
@@ -1897,7 +1921,7 @@ function finishRun(win) {
   lastRun = {win, id: cfg.id, mult, bonus: r.bonus, lifeB: r.lifeB, coins: coinsRun, cryst: crystRun, streaks: streakRun,
     pct: Math.round(prog * 100), keep: SV.buildings.bank ? 75 : 50};
   renderResult();
-  show('again', !win); show('hud', false); show('pad', false); show('msg', true);
+  show('again', !win); show('hud', false); show('gest', false); aimRing.visible = false; drag.id = null; show('msg', true);
   const t0 = performance.now();
   const step = () => {
     const k = Math.min(1, (performance.now() - t0) / 900);
@@ -1910,7 +1934,7 @@ function goHome() {
   fadeTo(() => {
     mode = 'base'; ctl2.enabled = false; engineOff();
     cam.position.copy(savedPos); ctl.target.copy(TGT); ctl.enabled = true; idle = 0; ctl.update();
-    show('msg', false); show('hud', false); show('pad', false); show('top', true); show('bar', true);
+    show('msg', false); show('hud', false); show('gest', false); show('top', true); show('bar', true);
     $('count').textContent = ''; cv.style.cursor = '';
     applySave();
   });
@@ -1933,8 +1957,18 @@ function drawFlight(t, dt) {
   const spd = cfg.spd + prog * cfg.acc;
   if (flying) {
     const sp = rspec.sx * (1 + upv('engines'));
-    const tx = ((keys.r ? 1 : 0) - (keys.l ? 1 : 0)) * sp, ty = ((keys.u ? 1 : 0) - (keys.d ? 1 : 0)) * sp * .8;
-    const k = Math.min(1, dt * 7); vx += (tx - vx) * k; vy += (ty - vy) * k;
+    let tx, ty, k;
+    if (drag.id !== null && mode === 'flight') {
+      /* steer toward the dragged point; the rocket's agility still caps the speed */
+      const cap = sp * 1.5;
+      tx = THREE.MathUtils.clamp((drag.tx - ship.position.x) * 10, -cap, cap);
+      ty = THREE.MathUtils.clamp((drag.ty - ship.position.y) * 10, -cap, cap);
+      k = Math.min(1, dt * 12);
+    } else {
+      tx = ((keys.r ? 1 : 0) - (keys.l ? 1 : 0)) * sp; ty = ((keys.u ? 1 : 0) - (keys.d ? 1 : 0)) * sp * .8;
+      k = Math.min(1, dt * 7);
+    }
+    vx += (tx - vx) * k; vy += (ty - vy) * k;
     ship.position.x = THREE.MathUtils.clamp(ship.position.x + vx * dt, -bx, bx);
     ship.position.y = THREE.MathUtils.clamp(ship.position.y + vy * dt, -by, by);
     ship.rotation.z = -vx * .05; ship.rotation.x = vy * .035;
@@ -1996,8 +2030,12 @@ function drawFlight(t, dt) {
     cfg.obj.scale.setScalar(cfg.s0 + prog * cfg.s1);
     shake = Math.max(0, shake - dt * 1.5);
     const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
-    cam2.position.set(ship.position.x * .55 + sx, ship.position.y * .55 + 4.6 + sy, 9);
-    cam2.lookAt(ship.position.x * .75, ship.position.y * .75 - 2.2, -14);
+    /* the camera only slides with the ship and never turns, so the view angle stays the same wherever the ship is:
+       a meteor's place on screen always means the same lane. It sits low behind the ship for a nearly straight view. */
+    const fx = ship.position.x * CAM_FOLLOW, fy = ship.position.y * CAM_FOLLOW;
+    cam2.position.set(fx + sx, fy + 2.6 + sy, 9);
+    cam2.lookAt(fx + sx, fy - 1 + sy, -14);
+    aimRing.position.set(ship.position.x, ship.position.y, -26);
   } else {
     orb.rotation.y += dt * .2;
     if (!benching) ctl2.update();
@@ -2027,7 +2065,7 @@ function applyLang(l) {
   document.querySelectorAll('[data-i18n-title]').forEach(e => e.setAttribute('title', tr(e.dataset.i18nTitle)));
   const lb = $('b-lang');
   lb.textContent = l.toUpperCase(); lb.setAttribute('aria-label', tr('langSwitch')); lb.title = tr('langSwitch');
-  $('fhint').textContent = tr(coarse ? 'hintTouch' : 'hintKeys');
+  $('fhint').textContent = tr('hintKeys');
   if (cfg) $('dest-name').textContent = tr('headingTo', {name: item('dest', cfg.id).name});
   lastPw = ''; pwSig = -1; if (mode === 'flight') renderPw();
   labelAudio(); renderResult(); refreshBase(); renderSheet();

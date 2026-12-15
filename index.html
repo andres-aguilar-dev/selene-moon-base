@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -34,12 +34,7 @@
   <div class="dodge"><b><span class="coin"></span><span id="loot">0</span></b><span><span data-i18n="dodged">Dodged</span> <span id="dodged">0</span></span></div>
   <p class="fhint" id="fhint"></p>
 </div>
-<div id="pad" class="pad" hidden>
-  <button data-k="u" data-i18n-aria="up" aria-label="Up" style="grid-area:1/2"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
-  <button data-k="l" data-i18n-aria="left" aria-label="Left" style="grid-area:2/1"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-  <button data-k="d" data-i18n-aria="down" aria-label="Down" style="grid-area:2/2"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-  <button data-k="r" data-i18n-aria="right" aria-label="Right" style="grid-area:2/3"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-</div>
+<div id="gest" class="gest" hidden aria-hidden="true"><i class="ar" style="--r:0deg"></i><i class="ar" style="--r:90deg"></i><i class="ar" style="--r:180deg"></i><i class="ar" style="--r:270deg"></i><i class="fg"></i></div>
 <div id="msg" class="panel" hidden>
   <h2 id="msg-t"></h2>
   <p id="msg-p"></p>
@@ -59,6 +54,6 @@
 <div id="fade"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="game.js?v=2"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>
