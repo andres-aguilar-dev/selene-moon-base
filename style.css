@@ -66,6 +66,7 @@ button.card{cursor:pointer;width:100%}
 @keyframes shk{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 .toast{position:fixed;z-index:6;transform:translate(-50%,-100%);background:#ff5b4f;color:#fff;border:2px solid var(--edge);border-radius:12px;padding:6px 14px;font:600 15px Fredoka,system-ui,sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 3px 0 #a8302a}
 .toast.in{animation:tin .18s ease-out}
+.toast.ok{transform:translate(-50%,0);background:#3fbf6f;box-shadow:0 3px 0 #23804a}
 @keyframes tin{from{opacity:0;transform:translate(-50%,-60%)}}
 @media(min-width:760px){.sheet.side{left:auto;right:clamp(16px,3vw,32px);top:96px;bottom:calc(clamp(12px,3vw,24px) + 84px);transform:none;width:min(400px,42vw);max-height:none}}
 @media(max-width:759px){.sheet.side{max-height:44vh}}

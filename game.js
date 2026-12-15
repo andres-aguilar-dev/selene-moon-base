@@ -860,7 +860,7 @@ const I18N = {
     musicOn: 'Music: on', musicOff: 'Music: off', soundOn: 'Sound: on', soundOff: 'Sound: off',
     musicTip: 'Music (M)', soundTip: 'Sound (mutes everything)', langSwitch: 'Cambiar a español',
     max: 'max', fpsTip: 'Real FPS and the maximum possible without the screen limit. Tap to measure again', fpsAria: 'Measure maximum FPS',
-    noFunds: 'Not enough credits', notDone: 'Mission not completed yet',
+    noFunds: 'Not enough credits', notDone: 'Mission not completed yet', cheatOn: 'Infinite credits on', cheatOff: 'Infinite credits off',
     equipped: 'Equipped', equip: 'Equip', maxed: 'Maxed', built: 'Built', claimed: 'Claimed',
     view: 'View {name}', reach: 'Reach {name}', rocketNote: 'Rocket: {name} · {n} lives', launchTo: 'Launch to {name}',
     liftoff: 'Liftoff!', shieldBroken: 'Shield broken', streakFt: '+5 streak', pwMagnet: 'Magnet', pwShield: 'Shield',
@@ -900,7 +900,7 @@ const I18N = {
     musicOn: 'Música: activada', musicOff: 'Música: apagada', soundOn: 'Sonido: activado', soundOff: 'Sonido: apagado',
     musicTip: 'Música (M)', soundTip: 'Sonido (silencia todo)', langSwitch: 'Switch to English',
     max: 'máx', fpsTip: 'FPS reales y máximos posibles sin el límite de la pantalla. Toca para volver a medir', fpsAria: 'Medir los FPS máximos',
-    noFunds: 'Saldo insuficiente', notDone: 'Misión sin completar',
+    noFunds: 'Saldo insuficiente', notDone: 'Misión sin completar', cheatOn: 'Créditos infinitos activados', cheatOff: 'Créditos infinitos desactivados',
     equipped: 'Equipado', equip: 'Equipar', maxed: 'Máximo', built: 'Listo', claimed: 'Cobrado',
     view: 'Ver {name}', reach: 'Llega a {name}', rocketNote: 'Cohete: {name} · {n} vidas', launchTo: 'Despegar hacia {name}',
     liftoff: '¡Despegue!', shieldBroken: 'Escudo roto', streakFt: '+5 racha', pwMagnet: 'Imán', pwShield: 'Escudo',
@@ -997,7 +997,7 @@ const MISSIONS = [
 const SKEY = 'seleneMoonBase.v1';
 const DEF = () => ({v: 1, credits: 0, rocket: 'pioneer', rockets: ['pioneer'], upgrades: {magnet: 0, engines: 0, cargo: 0},
   buildings: {mine: 0, tower: 0, lab: 0, bank: 0, radar: 0}, lastCollect: Date.now(), reached: {earth: 0, mars: 0, jupiter: 0, saturn: 0},
-  stats: {runs: 0, dodged: 0, coins: 0, bestStreak: 0, flawless: 0}, claimed: [], lastDest: 'earth', t: 0});
+  stats: {runs: 0, dodged: 0, coins: 0, bestStreak: 0, flawless: 0}, claimed: [], lastDest: 'earth', inf: false, infBack: 0, t: 0});
 function merge(d, s) {
   if (!s || typeof s !== 'object') return d;
   for (const k in d) {
@@ -1568,7 +1568,8 @@ function collect() {
   SV.credits += p; SV.lastCollect = Date.now(); save(); sfx('collect'); refreshBase(); renderSheet();
 }
 function refreshBase() {
-  $('cred').textContent = fmt(SV.credits);
+  if (SV.inf) SV.credits = INF_CR;
+  $('cred').textContent = SV.inf ? '∞' : fmt(SV.credits);
   const p = pending();
   show('collect', p >= 1); $('collect').innerHTML = tr('collect', {n: '<b>' + fmt(p) + '</b>'});
   show('mdot', MISSIONS.some(m => !SV.claimed.includes(m.id) && m.get() >= m.goal));
@@ -1725,10 +1726,13 @@ let toastT = 0;
 function nope(b, msg) {
   sfx('nope');
   b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  say(b, msg);
+}
+function say(b, msg, ok) {
   const t = $('toast'), r = b.getBoundingClientRect();
-  t.textContent = msg; t.hidden = false;
+  t.textContent = msg; t.hidden = false; t.classList.toggle('ok', !!ok);
   t.style.left = Math.min(innerWidth - 100, Math.max(100, r.left + r.width / 2)) + 'px';
-  t.style.top = (r.top - 8) + 'px';
+  t.style.top = (ok ? r.bottom + 8 : r.top - 8) + 'px';
   t.classList.remove('in'); void t.offsetWidth; t.classList.add('in');
   clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 1500);
 }
@@ -1778,6 +1782,31 @@ document.querySelectorAll('#bar button').forEach(b => b.addEventListener('click'
 $('sh-x').addEventListener('click', () => closeSheet());
 $('sh-b').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.hc')) { e.preventDefault(); e.target.click(); } });
 $('collect').addEventListener('click', collect);
+
+/* cheat: type the word "dinero" (or "cash"; no M, which toggles music) anywhere to switch infinite credits on or off.
+   Touch screens have no keyboard, so five quick taps on the credits pill ask for the word. */
+const INF_CR = 1e9, CHEATS = ['dinero', 'cash'];
+function cheat(word) {
+  if (!CHEATS.includes(word.trim().toLowerCase())) return false;
+  SV.inf = !SV.inf;
+  if (SV.inf) SV.infBack = SV.credits; else SV.credits = SV.infBack;  // switching off gives back the credits you had
+  save(); sfx(SV.inf ? 'claim' : 'tap'); refreshBase(); renderSheet();
+  say($('cred'), tr(SV.inf ? 'cheatOn' : 'cheatOff'), true);
+  return true;
+}
+let typed = '';
+addEventListener('keydown', e => {
+  if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+  typed = (typed + e.key.toLowerCase()).slice(-12);
+  if (CHEATS.some(w => typed.endsWith(w) && cheat(w))) typed = '';
+});
+let taps = 0, tapT = 0;
+$('cred').parentElement.addEventListener('click', () => {
+  taps = performance.now() - tapT < 600 ? taps + 1 : 1; tapT = performance.now();
+  if (taps < 5) return;
+  taps = 0;
+  const w = prompt('🔑'); if (w) cheat(w);
+});
 
 /* controls */
 const keys = {};
