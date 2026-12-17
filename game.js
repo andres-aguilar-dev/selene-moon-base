@@ -2183,7 +2183,9 @@ $('nova').addEventListener('pointerdown', e => { e.preventDefault(); hideGesture
 $('nova').addEventListener('contextmenu', e => e.preventDefault());
 /* drag steering (touch, pen or mouse): drag anywhere and the ship follows the finger's movement, like a trackpad.
    One pixel of finger travel moves the ship DRAG_GAIN pixels on screen, so a short thumb swipe crosses the lane. */
-const DRAG_GAIN = 1.4, CAM_FOLLOW = .4;
+/* CAM_FOLLOW: share of the ship's motion the chase camera takes; drag keeps the world gain it had with the old .4 follow */
+const DRAG_GAIN = 1.4, CAM_FOLLOW = .85, DRAG_FOLLOW = .4;
+const chase = new THREE.Vector2();
 const drag = {id: null, x: 0, y: 0, tx: 0, ty: 0};
 cv.addEventListener('pointerdown', e => {
   if (mode !== 'flight' || drag.id !== null) return;
@@ -2194,7 +2196,7 @@ cv.addEventListener('pointerdown', e => {
 addEventListener('pointermove', e => {
   if (e.pointerId !== drag.id) return;
   /* world units per screen pixel at the ship's depth; the camera follows part of the motion, so divide that part out */
-  const k = DRAG_GAIN * 2 * 9 * Math.tan(THREE.MathUtils.degToRad(cam2.fov / 2)) / innerHeight / (1 - CAM_FOLLOW);
+  const k = DRAG_GAIN * 2 * 9 * Math.tan(THREE.MathUtils.degToRad(cam2.fov / 2)) / innerHeight / (1 - DRAG_FOLLOW);
   drag.tx = THREE.MathUtils.clamp(drag.tx + (e.clientX - drag.x) * k, -bx, bx);
   drag.ty = THREE.MathUtils.clamp(drag.ty - (e.clientY - drag.y) * k, -by, by);
   drag.x = e.clientX; drag.y = e.clientY;
@@ -2231,7 +2233,7 @@ function stepLaunch(dt) {
 function startFlight() {
   cfg = DEST[choice]; rspec = RK[SV.rocket]; mode = 'flight'; engineOn();
   maxLives = maxL(); lives = maxLives;
-  prog = 0; dodged = 0; invul = 1.2; spawnT = 1; shake = 0; vx = vy = 0;
+  prog = 0; dodged = 0; invul = 1.2; spawnT = 1; shake = 0; vx = vy = 0; chase.set(0, 0);
   combo = 0; bestRun = 0; coinsRun = 0; crystRun = 0; streakRun = 0; hitRun = false;
   coresRun = 0; redsRun = 0; redN = 0; redAt = Math.round(rand(8, 16));   // the first red meteor shows up early
   pw.magnet = 0; pw.x2 = 0; shieldOn = !!rspec.shieldRegen; shieldSrc = shieldOn ? 'perk' : ''; shieldT = 0; regenT = 0; lastPw = '';
@@ -2436,11 +2438,14 @@ function drawFlight(t, dt) {
     cfg.obj.scale.setScalar(cfg.s0 + prog * cfg.s1);
     shake = Math.max(0, shake - dt * 1.5);
     const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
-    /* the camera only slides with the ship and never turns, so the view angle stays the same wherever the ship is:
-       a meteor's place on screen always means the same lane. It sits low behind the ship for a nearly straight view. */
-    const fx = ship.position.x * CAM_FOLLOW, fy = ship.position.y * CAM_FOLLOW;
-    cam2.position.set(fx + sx, fy + 2.6 + sy, 9);
-    cam2.lookAt(fx + sx, fy - 1 + sy, -14);
+    /* chase camera: it trails the ship with a short lag, so the ship drifts toward the side it is moving to and then
+       the view catches up; it also looks a little where the ship is heading (up when climbing) and banks on turns,
+       which makes it clear whether the ship is going up or down. The aim ring still marks the ship's lane. */
+    const cf = 1 - Math.exp(-dt * 4);
+    chase.x += (ship.position.x * CAM_FOLLOW - chase.x) * cf; chase.y += (ship.position.y * CAM_FOLLOW - chase.y) * cf;
+    cam2.position.set(chase.x + sx, chase.y + 2.6 + sy, 9);
+    cam2.lookAt(chase.x + vx * .12 + sx, chase.y - 1 + vy * .14 + sy, -14);
+    cam2.rotateZ(-vx * .012);
     aimRing.position.set(ship.position.x, ship.position.y, -26);
   } else {
     orb.rotation.y += dt * .2;
