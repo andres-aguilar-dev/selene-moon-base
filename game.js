@@ -2185,7 +2185,7 @@ $('nova').addEventListener('contextmenu', e => e.preventDefault());
    One pixel of finger travel moves the ship DRAG_GAIN pixels on screen, so a short thumb swipe crosses the lane. */
 /* CAM_FOLLOW: share of the ship's motion the chase camera takes; drag keeps the world gain it had with the old .4 follow */
 const DRAG_GAIN = 1.4, CAM_FOLLOW = .85, DRAG_FOLLOW = .4;
-const chase = new THREE.Vector2();
+const chase = new THREE.Vector2(), chaseV = new THREE.Vector2();
 const drag = {id: null, x: 0, y: 0, tx: 0, ty: 0};
 cv.addEventListener('pointerdown', e => {
   if (mode !== 'flight' || drag.id !== null) return;
@@ -2233,7 +2233,7 @@ function stepLaunch(dt) {
 function startFlight() {
   cfg = DEST[choice]; rspec = RK[SV.rocket]; mode = 'flight'; engineOn();
   maxLives = maxL(); lives = maxLives;
-  prog = 0; dodged = 0; invul = 1.2; spawnT = 1; shake = 0; vx = vy = 0; chase.set(0, 0);
+  prog = 0; dodged = 0; invul = 1.2; spawnT = 1; shake = 0; vx = vy = 0; chase.set(0, 0); chaseV.set(0, 0);
   combo = 0; bestRun = 0; coinsRun = 0; crystRun = 0; streakRun = 0; hitRun = false;
   coresRun = 0; redsRun = 0; redN = 0; redAt = Math.round(rand(8, 16));   // the first red meteor shows up early
   pw.magnet = 0; pw.x2 = 0; shieldOn = !!rspec.shieldRegen; shieldSrc = shieldOn ? 'perk' : ''; shieldT = 0; regenT = 0; lastPw = '';
@@ -2425,8 +2425,10 @@ function drawFlight(t, dt) {
         const pr = q.kind === 'core' ? magR + 2 : magR;   // red cores come to the ship from a little further, magnet or not
         if (pr > 0 && p.z > -20 && p.z < 1.5 && d < .9 + pr) q.pull = true;
         if (q.pull) {
+          /* a pulled pickup stops streaming past with the meteors and flies to the ship; if it kept the stream's speed it
+             would hover a few units behind the ship and chase it to the end of the flight */
           const k = Math.min(1, dt * 9);
-          p.x += dx * k; p.y += dy * k; p.z += -p.z * k;
+          p.z = z0; p.x += dx * k; p.y += dy * k; p.z += (ship.position.z - p.z) * k;
           if (p.distanceTo(ship.position) < 1.1) { grab(q); continue; }
         } else if (d < .9 + (q.kind === 'pow' ? .3 : 0) && p.z > -1.6 && z0 < 1.6) { grab(q); continue; }
       }
@@ -2438,14 +2440,15 @@ function drawFlight(t, dt) {
     cfg.obj.scale.setScalar(cfg.s0 + prog * cfg.s1);
     shake = Math.max(0, shake - dt * 1.5);
     const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
-    /* chase camera: it trails the ship with a short lag, so the ship drifts toward the side it is moving to and then
-       the view catches up; it also looks a little where the ship is heading (up when climbing) and banks on turns,
-       which makes it clear whether the ship is going up or down. The aim ring still marks the ship's lane. */
-    const cf = 1 - Math.exp(-dt * 4);
-    chase.x += (ship.position.x * CAM_FOLLOW - chase.x) * cf; chase.y += (ship.position.y * CAM_FOLLOW - chase.y) * cf;
-    cam2.position.set(chase.x + sx, chase.y + 2.6 + sy, 9);
-    cam2.lookAt(chase.x + vx * .12 + sx, chase.y - 1 + vy * .14 + sy, -14);
-    cam2.rotateZ(-vx * .012);
+    /* chase camera, close behind the ship: it trails it with a soft lag, so the ship drifts toward the side it is moving
+       to and then the view eases after it. Look-ahead and bank use a slowed copy of the ship's speed (chaseV), so a tap
+       on the arrows never jerks the view; that is what made it dizzy. The aim ring still marks the ship's lane. */
+    const cx = 1 - Math.exp(-dt * 3), cy = 1 - Math.exp(-dt * 4), cv = 1 - Math.exp(-dt * 2);
+    chaseV.x += (vx - chaseV.x) * cv; chaseV.y += (vy - chaseV.y) * cv;
+    chase.x += (ship.position.x * CAM_FOLLOW - chase.x) * cx; chase.y += (ship.position.y * CAM_FOLLOW - chase.y) * cy;
+    cam2.position.set(chase.x + sx, chase.y + 2 + sy, 7.5);
+    cam2.lookAt(chase.x + chaseV.x * .06 + sx, chase.y - .8 + chaseV.y * .07 + sy, -14);
+    cam2.rotateZ(-chaseV.x * .005);
     aimRing.position.set(ship.position.x, ship.position.y, -26);
   } else {
     orb.rotation.y += dt * .2;
