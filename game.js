@@ -1213,9 +1213,12 @@ setShip(rspec);
 const muzzle = glow(0xff2030, 2, .9); muzzle.material.blending = THREE.NormalBlending; muzzle.position.z = -1.7; muzzle.visible = false; ship.add(muzzle);
 const bubble = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), B(0x6fd8ff, {transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false}));
 bubble.scale.set(1.2, 1.2, 2.1); bubble.visible = false; ship.add(bubble);
-/* aim ring: marks the ship's lane far ahead, so a meteor that crosses it is on a collision course */
-const aimRing = new THREE.Mesh(new THREE.RingGeometry(.8, .95, 40), B(0xffffff, {transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false}));
-aimRing.visible = false; S2.add(aimRing);
+/* aim marks: one small ring per laser lane, far ahead at AIM_Z, right where the bolts will pass (muzzle offset plus fan
+   drift), so a meteor inside a ring is one the shot will hit. With one muzzle it is also the ship's own collision lane. */
+const AIM_Z = -26, aimMat = B(0xffffff, {transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false});
+const aimRing = G(S2), aimGeo = new THREE.RingGeometry(.36, .46, 32);
+for (let i = 0; i < 3; i++) aimRing.add(new THREE.Mesh(aimGeo, aimMat));
+aimRing.visible = false;
 const orb = G(S2);
 
 const PL = {earth: makeEarth(), mars: makeMars(), jupiter: makeJupiter(), saturn: makeSaturn()};
@@ -2449,7 +2452,11 @@ function drawFlight(t, dt) {
     cam2.position.set(chase.x + sx, chase.y + 2 + sy, 7.5);
     cam2.lookAt(chase.x + chaseV.x * .06 + sx, chase.y - .8 + chaseV.y * .07 + sy, -14);
     cam2.rotateZ(-chaseV.x * .005);
-    aimRing.position.set(ship.position.x, ship.position.y, -26);
+    const af = rspec.fire;
+    aimRing.children.forEach((r, i) => {
+      const x = af.x[i]; r.visible = x !== undefined; if (!r.visible) return;
+      r.position.set(ship.position.x + x + Math.sign(x) * (af.fan || 0) * (-AIM_Z - (x ? .6 : 1.8)) / af.sp, ship.position.y, AIM_Z);
+    });
   } else {
     orb.rotation.y += dt * .2;
     if (!benching) ctl2.update();
