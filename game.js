@@ -954,6 +954,7 @@ const I18N = {
     t_travel: 'Choose a destination', t_hangar: 'Hangar', t_shop: 'Upgrade shop', t_build: 'Expand the base', t_missions: 'Missions',
     lives: 'Lives', agility: 'Agility', dodged: 'Dodged', headingTo: 'Heading to {name}',
     hintKeys: 'Arrows or WASD: dodge and collect coins · Space: shoot', fire: 'Fire', laser: 'Laser',
+    hintCharge: ' · hold and release: charged shot', hintNova: ' · N: Nova', nova: 'Nova', cores: 'Red cores', arsenal: 'Arsenal', arsenalNote: 'Paid with red cores ◆: shoot down the glowing red meteors', noCores: 'Not enough red cores', coreFt: '+1 ◆', full: 'Full',
     earned: 'You earned', retry: 'Retry', home: 'Back to base',
     musicOn: 'Music: on', musicOff: 'Music: off', soundOn: 'Sound: on', soundOff: 'Sound: off',
     musicTip: 'Music (M)', soundTip: 'Sound (mutes everything)', langSwitch: 'Cambiar a español',
@@ -971,6 +972,10 @@ const I18N = {
       phoenix: {name: 'Fighter', perk: 'Triple laser'}
     },
     upgrades: {magnet: {n: 'Magnet', d: 'Pulls in coins'}, engines: {n: 'Engines', d: 'More speed'}, cargo: {n: 'Cargo hold', d: 'More loot'}},
+    arsenalItems: {
+      rate: {n: 'Fire rate', d: 'Shoots 15% faster per level'}, power: {n: 'Power', d: '+1 damage per bolt per level'}, pierce: {n: 'Piercing', d: 'Each bolt goes through 1 meteor'},
+      charge: {n: 'Charged shot', d: 'Hold fire, then release: one huge bolt'}, nova: {n: 'Nova', d: 'One use: blows up every meteor in sight (N key or button)'}
+    },
     buildings: {
       mine: {n: 'Crystal mine', d: 'Earns ◎ on its own'}, tower: {n: 'Control tower', d: '+1 life'}, lab: {n: 'Laboratory', d: 'Power-ups +30%'},
       bank: {n: 'Orbital bank', d: 'Bigger arrival bonus'}, radar: {n: 'Warning radar', d: 'Marks dangerous meteors'}
@@ -985,7 +990,7 @@ const I18N = {
     missions: {
       r_earth: 'Reach Earth', r_mars: 'Reach Mars', r_jupiter: 'Reach Jupiter', r_saturn: 'Reach Saturn',
       dodge500: 'Dodge 500 meteors', coins300: 'Collect 300 coins', flawless: 'Reach a planet without losing a life',
-      streak40: 'Dodge 40 meteors in a row', build3: 'Build 3 buildings', rockets3: 'Own 3 ships'
+      streak40: 'Dodge 40 meteors in a row', build3: 'Build 3 buildings', rockets3: 'Own 3 ships', reds10: 'Destroy 10 red meteors'
     }
   },
   es: {
@@ -995,6 +1000,7 @@ const I18N = {
     t_travel: 'Elige un destino', t_hangar: 'Hangar', t_shop: 'Tienda de mejoras', t_build: 'Ampliar la base', t_missions: 'Misiones',
     lives: 'Vidas', agility: 'Agilidad', dodged: 'Esquivados', headingTo: 'Rumbo a {name}',
     hintKeys: 'Flechas o WASD: esquiva y recoge monedas · Espacio: dispara', fire: 'Disparar', laser: 'Láser',
+    hintCharge: ' · mantén y suelta: disparo cargado', hintNova: ' · N: Nova', nova: 'Nova', cores: 'Núcleos rojos', arsenal: 'Arsenal', arsenalNote: 'Se paga con núcleos rojos ◆: derriba los meteoritos rojos que brillan', noCores: 'Te faltan núcleos rojos', coreFt: '+1 ◆', full: 'Lleno',
     earned: 'Ganaste', retry: 'Reintentar', home: 'Volver a la base',
     musicOn: 'Música: activada', musicOff: 'Música: apagada', soundOn: 'Sonido: activado', soundOff: 'Sonido: apagado',
     musicTip: 'Música (M)', soundTip: 'Sonido (silencia todo)', langSwitch: 'Switch to English',
@@ -1012,6 +1018,10 @@ const I18N = {
       phoenix: {name: 'Caza', perk: 'Láser triple'}
     },
     upgrades: {magnet: {n: 'Imán', d: 'Atrae monedas'}, engines: {n: 'Motores', d: 'Más velocidad'}, cargo: {n: 'Bodega', d: 'Más botín'}},
+    arsenalItems: {
+      rate: {n: 'Cadencia', d: 'Dispara un 15 % más rápido por nivel'}, power: {n: 'Potencia', d: '+1 de daño por disparo por nivel'}, pierce: {n: 'Perforante', d: 'Cada disparo atraviesa 1 meteorito'},
+      charge: {n: 'Disparo cargado', d: 'Mantén el disparo y suelta: un rayo enorme'}, nova: {n: 'Nova', d: 'Un uso: revienta todos los meteoritos a la vista (tecla N o botón)'}
+    },
     buildings: {
       mine: {n: 'Mina de cristal', d: 'Genera ◎ sola'}, tower: {n: 'Torre de control', d: '+1 vida'}, lab: {n: 'Laboratorio', d: 'Potenciadores +30 %'},
       bank: {n: 'Banco orbital', d: 'Más bono al llegar'}, radar: {n: 'Radar de alerta', d: 'Marca meteoritos peligrosos'}
@@ -1026,7 +1036,7 @@ const I18N = {
     missions: {
       r_earth: 'Llega a la Tierra', r_mars: 'Llega a Marte', r_jupiter: 'Llega a Júpiter', r_saturn: 'Llega a Saturno',
       dodge500: 'Esquiva 500 meteoritos', coins300: 'Recoge 300 monedas', flawless: 'Llega a un planeta sin perder vidas',
-      streak40: 'Esquiva 40 meteoritos seguidos', build3: 'Construye 3 edificios', rockets3: 'Consigue 3 naves'
+      streak40: 'Esquiva 40 meteoritos seguidos', build3: 'Construye 3 edificios', rockets3: 'Consigue 3 naves', reds10: 'Destruye 10 meteoritos rojos'
     }
   }
 };
@@ -1075,6 +1085,16 @@ const UPG = [
   {id: 'cargo', v: [0, .1, .2, .3]}
 ];
 const UPG_P = [120, 300, 650];
+/* arsenal: laser upgrades for every ship, paid with red cores (◆), which only drop from red meteors shot down.
+   v = bonus per level (rate: share of extra fire rate; power: extra damage per bolt), p = price of each level in ◆.
+   pierce = each bolt goes through one meteor; charge = hold fire CHG_T seconds and release for one big piercing bolt */
+const ARS = [
+  {id: 'rate', v: [0, .15, .3, .45], p: [3, 6, 10]},
+  {id: 'power', v: [0, 1, 2, 3], p: [3, 6, 10]},
+  {id: 'pierce', p: [8]},
+  {id: 'charge', p: [12]}
+];
+const NOVA = {p: 4, max: 3}, CHG_T = .8, CHG_DMG = 8, RED_EVERY = 25;
 const BLD = [
   {id: 'mine', x: -1.9, z: 1.3, p: [300, 700, 1400]},
   {id: 'tower', x: 2.0, z: .1, p: [800]},
@@ -1084,13 +1104,13 @@ const BLD = [
 ];
 const MINE = {rate: [0, 4, 8, 12], cap: [0, 100, 200, 300]};
 const DORDER = ['earth', 'mars', 'jupiter', 'saturn'];
-/* rew = reward shown on the card; hp = how much tougher its meteors are against lasers; dur = seconds of flight; spd/acc = meteor speed; int = spawn interval; mult = loot multiplier;
+/* rew = reward shown on the card; core = red cores a red meteor drops; hp = how much tougher its meteors are against lasers; dur = seconds of flight; spd/acc = meteor speed; int = spawn interval; mult = loot multiplier;
    px/py/s0/s1 = where the planet sits and grows during the flight; S/R = planet scale and orbit radius on arrival */
 const DEST = {
-  earth: {id: 'earth', hp: 1, rew: 150, dur: 40, spd: 36, acc: 18, int: .62, rMin: .55, rMax: 1.45, mult: 1, bonus: 40, unlock: null, px: -10, py: 5, s0: .9, s1: 2.6, S: 5, R: 14},
-  mars: {id: 'mars', hp: 1.25, rew: 270, dur: 48, spd: 37, acc: 21, int: .56, rMin: .55, rMax: 1.55, mult: 1.5, bonus: 80, unlock: 'earth', px: 10, py: 4, s0: 1.2, s1: 3.4, S: 6, R: 13},
-  jupiter: {id: 'jupiter', hp: 1.6, rew: 420, dur: 55, spd: 39, acc: 24, int: .5, rMin: .55, rMax: 1.65, mult: 2, bonus: 130, unlock: 'mars', px: -11, py: 5, s0: .45, s1: 1.5, S: 4, R: 19},
-  saturn: {id: 'saturn', hp: 2, rew: 680, dur: 60, spd: 40, acc: 26, int: .46, rMin: .55, rMax: 1.7, mult: 3, bonus: 200, unlock: 'jupiter', px: 11, py: 5, s0: .5, s1: 1.6, S: 4, R: 24}
+  earth: {id: 'earth', core: 1, hp: 1, rew: 150, dur: 40, spd: 36, acc: 18, int: .62, rMin: .55, rMax: 1.45, mult: 1, bonus: 40, unlock: null, px: -10, py: 5, s0: .9, s1: 2.6, S: 5, R: 14},
+  mars: {id: 'mars', core: 2, hp: 1.25, rew: 270, dur: 48, spd: 37, acc: 21, int: .56, rMin: .55, rMax: 1.55, mult: 1.5, bonus: 80, unlock: 'earth', px: 10, py: 4, s0: 1.2, s1: 3.4, S: 6, R: 13},
+  jupiter: {id: 'jupiter', core: 2, hp: 1.6, rew: 420, dur: 55, spd: 39, acc: 24, int: .5, rMin: .55, rMax: 1.65, mult: 2, bonus: 130, unlock: 'mars', px: -11, py: 5, s0: .45, s1: 1.5, S: 4, R: 19},
+  saturn: {id: 'saturn', core: 3, hp: 2, rew: 680, dur: 60, spd: 40, acc: 26, int: .46, rMin: .55, rMax: 1.7, mult: 3, bonus: 200, unlock: 'jupiter', px: 11, py: 5, s0: .5, s1: 1.6, S: 4, R: 24}
 };
 const MISSIONS = [
   {id: 'r_earth', goal: 1, get: () => SV.reached.earth, rew: 50},
@@ -1102,14 +1122,15 @@ const MISSIONS = [
   {id: 'flawless', goal: 1, get: () => SV.stats.flawless, rew: 120},
   {id: 'streak40', goal: 40, get: () => SV.stats.bestStreak, rew: 100},
   {id: 'build3', goal: 3, get: () => BLD.filter(b => SV.buildings[b.id]).length, rew: 150},
-  {id: 'rockets3', goal: 3, get: () => SV.rockets.length, rew: 200}
+  {id: 'rockets3', goal: 3, get: () => SV.rockets.length, rew: 200},
+  {id: 'reds10', goal: 10, get: () => SV.stats.reds, rew: 150}
 ];
 
 /* ---------- save (localStorage) ---------- */
 const SKEY = 'seleneMoonBase.v1';
-const DEF = () => ({v: 1, credits: 0, rocket: 'pioneer', rockets: ['pioneer'], upgrades: {magnet: 0, engines: 0, cargo: 0},
+const DEF = () => ({v: 1, credits: 0, cores: 0, novas: 0, arsenal: {rate: 0, power: 0, pierce: 0, charge: 0}, rocket: 'pioneer', rockets: ['pioneer'], upgrades: {magnet: 0, engines: 0, cargo: 0},
   buildings: {mine: 0, tower: 0, lab: 0, bank: 0, radar: 0}, lastCollect: Date.now(), reached: {earth: 0, mars: 0, jupiter: 0, saturn: 0},
-  stats: {runs: 0, dodged: 0, coins: 0, bestStreak: 0, flawless: 0}, claimed: [], lastDest: 'earth', inf: false, infBack: 0, t: 0});
+  stats: {runs: 0, dodged: 0, coins: 0, bestStreak: 0, flawless: 0, reds: 0}, claimed: [], lastDest: 'earth', inf: false, infBack: 0, t: 0});
 function merge(d, s) {
   if (!s || typeof s !== 'object') return d;
   for (const k in d) {
@@ -1130,6 +1151,9 @@ function sanitize() {
   SV.claimed = SV.claimed.filter(id => MISSIONS.some(m => m.id === id));
   if (!DEST[SV.lastDest]) SV.lastDest = 'earth';
   SV.credits = Math.max(0, Math.floor(SV.credits) || 0);
+  ARS.forEach(a => { SV.arsenal[a.id] = Math.max(0, Math.min(a.p.length, Math.floor(SV.arsenal[a.id]) || 0)); });
+  SV.cores = Math.max(0, Math.floor(SV.cores) || 0);
+  SV.novas = Math.max(0, Math.min(NOVA.max, Math.floor(SV.novas) || 0));
 }
 let SV = (() => { try { const r = localStorage.getItem(SKEY); if (r) return merge(DEF(), JSON.parse(r)); } catch (e) {} return DEF(); })();
 sanitize();
@@ -1145,10 +1169,13 @@ let lives = 3, maxLives = 3, prog = 0, dodged = 0, invul = 0, spawnT = 0, shake 
 let combo = 0, bestRun = 0, coinsRun = 0, crystRun = 0, streakRun = 0, hitRun = false;
 let coinT = 0, crystT = 0, powT = 0, shieldOn = false, shieldSrc = '', shieldT = 0, regenT = 0, lastPw = '';
 const pw = {magnet: 0, x2: 0};
-let fireKey = false, firePtr = null, fireT = 0, muzT = 0;
+let fireKey = false, firePtr = null, fireT = 0, muzT = 0, chg = 0, chgOn = false;
+let coresRun = 0, redsRun = 0, redN = 0, redAt = 0;
 const tmpV = new THREE.Vector3(), look = new THREE.Vector3(), camGoal = new THREE.Vector3(), launchOff = new THREE.Vector3(), savedPos = new THREE.Vector3();
 const UPGV = Object.fromEntries(UPG.map(u => [u.id, u.v]));
 const upv = id => UPGV[id][SV.upgrades[id]];
+const ARSV = Object.fromEntries(ARS.map(a => [a.id, a.v]));
+const arsv = id => ARSV[id][SV.arsenal[id]];
 const unlocked = id => !DEST[id].unlock || SV.reached[DEST[id].unlock] > 0;
 const maxL = () => Math.min(6, rspec.lives + (SV.buildings.tower ? 1 : 0));
 const pwMul = () => SV.buildings.lab ? 1.3 : 1;
@@ -1220,27 +1247,39 @@ const metGeos = [0, 1, 2].map(k => {
 });
 const metCols = [0x8b7f9f, 0x9a7d6a, 0x76708f];
 const mets = [];
+const redRingGeo = new THREE.RingGeometry(1.55, 1.75, 4), redRingMat = B(0xff5060, {transparent: true, opacity: .9, depthWrite: false, side: THREE.DoubleSide});
 for (let i = 0; i < 50; i++) {
   const h = G(S2); h.visible = false;
   const mat = M(metCols[i % 3], {emissive: 0x000000, emissiveIntensity: .75});
   const m = mk(metGeos[i % 3], mat, 0, 0, 0, {w: .05, cast: false, recv: false});
   h.add(m);
-  if (i % 3 === 0) { const g = glow(0xff8a3d, 3.4, .5); g.position.z = -.5; h.add(g); }
-  mets.push({h, m, mat, on: false, seen: false, r: 1, hp: 1, fl: 0, vz: 0, vx: 0, vy: 0, sx: 0, sy: 0});
+  const tail = i % 3 === 0 ? glow(0xff8a3d, 3.4, .5) : null;
+  if (tail) { tail.position.z = -.5; h.add(tail); }
+  /* red meteor dress: a red halo and, with the radar built, a target ring. Hidden on normal rocks */
+  const halo = glow(0xff1830, 5, .85); halo.visible = false; h.add(halo);
+  const ring = new THREE.Mesh(redRingGeo, redRingMat); ring.visible = false; h.add(ring);
+  mets.push({h, m, mat, col: metCols[i % 3], tail, halo, ring, red: false, on: false, seen: false, r: 1, hp: 1, fl: 0, vz: 0, vx: 0, vy: 0, sx: 0, sy: 0});
 }
 function spawn() {
   const m = mets.find(m => !m.on); if (!m) return;
-  const aim = Math.random() < .45;
-  m.on = true; m.seen = false; m.h.visible = true;
-  m.r = rand(cfg.rMin, cfg.rMax);
-  m.hp = Math.ceil((m.r < .8 ? 1 : m.r < 1.1 ? 2 : m.r < 1.4 ? 3 : 4) * cfg.hp); m.fl = 0; m.m.scale.setScalar(1);   // bigger rocks take more laser hits
+  /* about one in RED_EVERY is a red meteor: it glows, takes twice the hits and drops red cores when shot down. It is
+     always small or medium and comes down the ship's lane, so even the first ship can break it before it arrives */
+  const red = ++redN >= redAt;
+  if (red) { redN = 0; redAt = Math.round(rand(.6, 1.4) * RED_EVERY); }
+  const aim = red || Math.random() < .45;
+  m.on = true; m.seen = false; m.h.visible = true; m.red = red;
+  m.r = red ? rand(.6, 1) : rand(cfg.rMin, cfg.rMax);
+  m.hp = Math.ceil((m.r < .8 ? 1 : m.r < 1.1 ? 2 : m.r < 1.4 ? 3 : 4) * cfg.hp) * (red ? 2 : 1); m.fl = 0; m.m.scale.setScalar(1);   // bigger rocks take more laser hits
   m.h.scale.setScalar(m.r);
   m.h.position.set(
-    aim ? ship.position.x + (Math.random() - .5) * 2.5 : (Math.random() * 2 - 1) * bx * 1.2,
-    aim ? ship.position.y + (Math.random() - .5) * 2 : (Math.random() * 2 - 1) * by * 1.2, -150);
+    aim ? ship.position.x + (Math.random() - .5) * (red ? 1.2 : 2.5) : (Math.random() * 2 - 1) * bx * 1.2,
+    aim ? ship.position.y + (Math.random() - .5) * (red ? 1 : 2) : (Math.random() * 2 - 1) * by * 1.2, -150);
   m.vz = Math.random() * 10; m.vx = (Math.random() - .5) * 1.2; m.vy = (Math.random() - .5) * 1.2;
+  if (red) { m.vx *= .25; m.vy *= .25; }   // it barely drifts, so it stays a fair target
   m.sx = (Math.random() - .5) * 3; m.sy = (Math.random() - .5) * 3;
-  m.mat.emissive.setHex(aim && SV.buildings.radar ? 0xff2a2a : 0x000000);
+  m.mat.emissive.setHex(red ? 0xff0018 : aim && SV.buildings.radar ? 0xff2a2a : 0x000000);
+  m.mat.color.setHex(red ? 0xff4a4a : m.col); m.mat.emissiveIntensity = .75;
+  m.halo.visible = red; m.ring.visible = red && !!SV.buildings.radar; if (m.tail) m.tail.visible = !red;
 }
 
 /* coins, crystals and power-ups */
@@ -1261,6 +1300,9 @@ function addPick(kind) {
   else if (kind === 'cryst') {
     body.add(mk(new THREE.OctahedronGeometry(.35, 0).scale(1, 1.6, 1), M(0x6ff3ff, {emissive: 0x1a9fc4, emissiveIntensity: .8}), 0, 0, 0, {w: .03, cast: false, recv: false}));
     h.add(glow(0x6ff3ff, 2.4, .6));
+  } else if (kind === 'core') {
+    body.add(mk(new THREE.OctahedronGeometry(.42, 0), M(0xff3348, {emissive: 0xd00020, emissiveIntensity: .9}), 0, 0, 0, {w: .03, cast: false, recv: false}));
+    h.add(glow(0xff2038, 3, .75));
   } else {
     h.add(new THREE.Mesh(new THREE.SphereGeometry(.6, 20, 14), M(0xffffff, {transparent: true, opacity: .25, depthWrite: false})));
     const ring = mk(new THREE.TorusGeometry(.72, .04, 6, 32), 0xffffff, 0, 0, 0, {line: false, cast: false});
@@ -1281,6 +1323,7 @@ function addPick(kind) {
 }
 for (let i = 0; i < 40; i++) addPick('coin');
 for (let i = 0; i < 4; i++) addPick('cryst');
+for (let i = 0; i < 9; i++) addPick('core');
 for (let i = 0; i < 3; i++) addPick('pow');
 const freePick = kind => pk.find(q => q.kind === kind && !q.on);
 function placePick(q, x, y, z) { q.on = true; q.pull = false; q.h.visible = true; q.h.position.set(x, y, z); }
@@ -1301,6 +1344,13 @@ function spawnCrystal() {
   const q = freePick('cryst'); if (!q) return;
   placePick(q, (Math.random() < .5 ? -1 : 1) * .92 * bx, rand(-.8, .8) * by, -150);
 }
+/* red cores come out where the red meteor broke, pulled inside the lane so the ship can always reach them */
+function dropCores(p) {
+  for (let i = 0; i < cfg.core; i++) {
+    const q = freePick('core'); if (!q) return;
+    placePick(q, THREE.MathUtils.clamp(p.x + (i ? rand(-.8, .8) : 0), -bx, bx), THREE.MathUtils.clamp(p.y + (i ? rand(-.6, .6) : 0), -by, by), p.z - i * 4);
+  }
+}
 function spawnPow() {
   const q = freePick('pow'); if (!q) return;
   let r = Math.random(), t = POW[0];
@@ -1315,6 +1365,7 @@ function grab(q) {
   offPick(q);
   if (q.kind === 'coin') { const n = pw.x2 > 0 ? 2 : 1; coinsRun += n; floatTxt('+' + n, ship.position, ''); sfx('coin'); }
   else if (q.kind === 'cryst') { crystRun++; floatTxt('+10', ship.position, 'cy'); sfx('cryst'); }
+  else if (q.kind === 'core') { coresRun++; floatTxt(tr('coreFt'), ship.position, 'rd'); sfx('core'); }
   else {
     const t = POW.find(p => p.id === q.type), d = 8 * pwMul();
     if (t.id === 'magnet') pw.magnet = d;
@@ -1399,19 +1450,21 @@ const lasHalo = new THREE.InstancedMesh(lasGeo([[.26, 0xff0a1e]]), new THREE.Mes
 lasHalo.instanceMatrix = lasMesh.instanceMatrix;
 lasMesh.frustumCulled = lasHalo.frustumCulled = false; lasMesh.count = lasHalo.count = 0; lasMesh.renderOrder = 1;
 S2.add(lasHalo, lasMesh);
-for (let i = 0; i < NL; i++) lasers.push({on: false, x: 0, y: 0, z: 0, vx: 0, sp: 0, w: 1, len: 1, dmg: 1});
+for (let i = 0; i < NL; i++) lasers.push({on: false, x: 0, y: 0, z: 0, vx: 0, sp: 0, w: 1, len: 1, dmg: 1, pierce: 0, last: null});
 const _lp = new THREE.Vector3(), _lq = new THREE.Quaternion(), _ls = new THREE.Vector3(), _lm = new THREE.Matrix4();
-function shoot() {
-  const f = rspec.fire;
-  for (let i = 0; i < f.x.length; i++) {
+/* big = the charged shot: one thick bolt from the nose, CHG_DMG times a normal bolt, that goes through everything */
+function shoot(big) {
+  const f = rspec.fire, xs = big ? [0] : f.x, dmg = f.dmg + arsv('power');
+  for (let i = 0; i < xs.length; i++) {
     let b = null;
     for (let j = 0; j < NL; j++) if (!lasers[j].on) { b = lasers[j]; break; }
     if (!b) break;
-    const x = f.x[i];
+    const x = xs[i];
     b.on = true; b.x = ship.position.x + x; b.y = ship.position.y; b.z = x ? -.6 : -1.8;
-    b.vx = Math.sign(x) * (f.fan || 0); b.sp = f.sp; b.w = f.w; b.len = f.len; b.dmg = f.dmg;
+    b.vx = Math.sign(x) * (f.fan || 0); b.sp = f.sp; b.w = f.w; b.len = f.len; b.dmg = dmg; b.pierce = SV.arsenal.pierce; b.last = null;
+    if (big) { b.w = Math.max(5, f.w * 2.5); b.len = f.len * 1.8; b.dmg = dmg * CHG_DMG; b.pierce = 99; }
   }
-  muzT = .07; sfx('laser', rspec.lvl);
+  muzT = big ? .16 : .07; sfx(big ? 'blast' : 'laser', rspec.lvl);
 }
 /* a meteor that passes the ship or gets shot down counts the same: one more dodged, one more for the streak */
 function cleared() {
@@ -1419,12 +1472,22 @@ function cleared() {
   if (combo % 10 === 0) { streakRun++; floatTxt(tr('streakFt'), ship.position, 'st'); updLoot(); sfx('streak'); }
   $('dodged').textContent = dodged;
 }
-function zap(m, dmg) {
+function zap(m, dmg, mute) {
   m.hp -= dmg;
   if (m.hp > 0) { m.fl = .12; boom(m.h.position, 2, 5); sfx('tink'); return; }
   m.on = false; m.h.visible = false;
-  boom(m.h.position, 6, 7); shatter(m.h.position, m.r); sfx('pop');
-  if (mode === 'flight' && !m.seen) cleared();
+  boom(m.h.position, m.red ? 14 : 6, 7); shatter(m.h.position, m.r); if (!mute) sfx('pop');
+  if (mode !== 'flight') return;
+  if (m.red) { redsRun++; dropCores(m.h.position); }
+  if (!m.seen) cleared();
+}
+/* nova: a one-use bomb that breaks every meteor in flight at once (red ones still drop their cores) */
+function nova() {
+  if (mode !== 'flight' || SV.novas < 1) return;
+  SV.novas--; save(); updNova();
+  for (const m of mets) if (m.on) zap(m, 1e9, true);
+  boom(ship.position, 30, 16); shake = .6; sfx('boom');
+  $('flash').animate([{opacity: .7, background: '#fff'}, {opacity: 0, background: '#ffd0d0'}], {duration: 600});
 }
 function stepLasers(dt, spd) {
   let n = 0;
@@ -1434,10 +1497,13 @@ function stepLasers(dt, spd) {
     if (b.z < -75) { b.on = false; continue; }   // short range: big rocks still have to be dodged by weak ships
     /* swept test along z: the bolt and the meteor close in fast, so compare where each was and where it is now */
     for (let j = 0; j < mets.length; j++) {
-      const m = mets[j]; if (!m.on) continue;
+      const m = mets[j]; if (!m.on || m === b.last) continue;
       const p = m.h.position, dx = p.x - b.x, dy = p.y - b.y, rr = m.r * .9 + b.w * .11;
       if (dx * dx + dy * dy > rr * rr || p.z + m.r < b.z - b.len || p.z - m.r - (spd + m.vz) * dt > z0) continue;
-      b.on = false; zap(m, b.dmg); break;
+      zap(m, b.dmg);
+      /* a piercing bolt keeps going; it remembers the rock it just hit so it does not hit it again on the next frame */
+      if (b.pierce-- > 0) { b.last = m; continue; }
+      b.on = false; break;
     }
     if (!b.on) continue;
     _lq.set(0, Math.sin(-b.vx / b.sp / 2), 0, 1).normalize();
@@ -1450,8 +1516,9 @@ function clearFx(btn) {
   parts.forEach(q => { q.m.visible = false; });
   frags.forEach(q => { q.m.visible = false; });
   lasers.forEach(b => { b.on = false; });
-  lasMesh.count = lasHalo.count = 0; fireT = 0; muzT = 0; muzzle.visible = false;
-  firePtr = null; fireBtn.classList.remove('on'); show('fire', !!btn && touchUI);
+  lasMesh.count = lasHalo.count = 0; fireT = 0; muzT = 0; muzzle.visible = false; muzzle.scale.setScalar(2);
+  chg = 0; chgOn = false; fireBtn.classList.remove('chg');
+  firePtr = null; fireBtn.classList.remove('on'); show('fire', !!btn && touchUI); show('nova', !!btn && SV.novas > 0);
 }
 
 /* ---------- base buildings ---------- */
@@ -1702,6 +1769,9 @@ const SFX = {
   },
   tink: t => { tone(620, t, .07, {type: 'triangle', f2: 380, g: .07}); noise(t, .05, {type: 'highpass', f: 4000, g: .04}); },
   pop: t => { noise(t, .3, {f: 2000, f2: 220, g: .24}); tone(230, t, .24, {f2: 70, g: .22}); tone(900, t, .1, {type: 'triangle', f2: 420, g: .05}); },
+  blast: t => { tone(900, t, .45, {type: 'sawtooth', f2: 70, glide: .35, g: .1}); tone(1800, t, .3, {type: 'triangle', f2: 200, glide: .25, g: .09}); noise(t, .25, {type: 'highpass', f: 3000, g: .08}); },
+  ready: t => { tone(1320, t, .09, {type: 'triangle', g: .07}); tone(1980, t + .07, .16, {type: 'triangle', g: .07}); },
+  core: t => [784, 1175, 1568].forEach((f, i) => tone(f, t + i * .06, .5, {type: 'triangle', g: .1})),
   beep: t => tone(660, t, .2, {type: 'triangle', g: .16}),
   go: t => { tone(990, t, .5, {type: 'triangle', g: .16}); tone(1320, t, .5, {g: .08}); },
   launch: t => { noise(t, 4.2, {f: 220, f2: 1600, glide: 2.5, g: .32, a: .8, hold: 1.6}); tone(55, t, 3.5, {type: 'sawtooth', f2: 90, g: .07, a: .6, hold: 1.4}); },
@@ -1787,7 +1857,11 @@ function floatTxt(txt, pos, cls) {
   setTimeout(() => d.remove(), 900);
 }
 const rawLoot = () => coinsRun + crystRun * 10 + streakRun * 5;
-function updLoot() { $('loot').textContent = fmt(rawLoot()); }
+function updLoot() { $('loot').textContent = fmt(rawLoot()); $('coreN').textContent = coresRun; }
+function updNova() { $('nova-n').textContent = SV.novas; show('nova', mode === 'flight' && SV.novas > 0); }
+const hintTxt = () => tr('hintKeys') + (SV.arsenal.charge ? tr('hintCharge') : '') + (SV.novas ? tr('hintNova') : '');
+/* red cores: with the infinite cheat on they are never checked or spent, so nothing has to be given back later */
+const payCores = n => { if (!SV.inf) { if (SV.cores < n) return false; SV.cores -= n; } return true; };
 let pwSig = -1;
 function renderPw() {
   const sig = Math.ceil(Math.max(0, pw.magnet)) * 1e6 + Math.ceil(Math.max(0, pw.x2)) * 1e4 + (shieldOn ? (shieldSrc === 'pw' ? Math.ceil(shieldT) + 2 : 1) : 0);
@@ -1811,6 +1885,7 @@ function collect() {
 function refreshBase() {
   if (SV.inf) SV.credits = INF_CR;
   $('cred').textContent = SV.inf ? '∞' : fmt(SV.credits);
+  $('cores').textContent = SV.inf ? '∞' : fmt(SV.cores);
   const p = pending();
   show('collect', p >= 1); $('collect').innerHTML = tr('collect', {n: '<b>' + fmt(p) + '</b>'});
   show('mdot', MISSIONS.some(m => !SV.claimed.includes(m.id) && m.get() >= m.goal));
@@ -1889,6 +1964,16 @@ function upgMesh(id) {
   }
   return g;
 }
+function arsMesh(id) {
+  const g = new THREE.Group(), red = () => B(0xff2a3c), o = {w: .03};
+  const bolt = (x, y, r, len) => g.add(mk(new THREE.CylinderGeometry(r * .3, r, len, 10), red(), x, y, 0, o));
+  if (id === 'rate') { bolt(-.42, -.25, .11, .7); bolt(0, .2, .11, .7); bolt(.42, -.25, .11, .7); }
+  else if (id === 'power') bolt(0, 0, .3, 1.3);
+  else if (id === 'pierce') { bolt(0, 0, .1, 1.7); const r = mk(metGeos[0], M(metCols[0]), 0, -.05, 0, o); r.scale.setScalar(.42); g.add(r); }
+  else if (id === 'charge') { bolt(0, .35, .2, .9); g.add(mk(new THREE.SphereGeometry(.4, 16, 12), B(0xff8a92), 0, -.4, 0, o)); }
+  else { g.add(mk(new THREE.IcosahedronGeometry(.42, 0), B(0xffd24a), 0, 0, 0, o)); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, m = mk(new THREE.ConeGeometry(.12, .42, 6).translate(0, .68, 0), red(), 0, 0, 0, o); m.rotation.z = a; g.add(m); } }
+  return g;
+}
 let THUMB = null;
 function makeThumbs() {
   const S = 160, out = {}, cvs = document.createElement('canvas'); cvs.width = cvs.height = S;
@@ -1913,6 +1998,7 @@ function makeThumbs() {
   };
   ROCKETS.forEach(s => { const m = makeRocket(s, 0); m.flame.visible = false; shot('r_' + s.id, m.rk, .2, .5); });
   UPG.forEach(u => shot('u_' + u.id, upgMesh(u.id), .25, .35));
+  ARS.map(a => a.id).concat('nova').forEach(id => shot('a_' + id, arsMesh(id), .2, .3));
   BLD.forEach(b => shot('b_' + b.id, buildMesh(b.id, b.p.length), .45, .7));
   r.dispose(); r.forceContextLoss();
   return out;
@@ -1932,6 +2018,7 @@ const tag = s => `<span class="tag">${CHECK}${s}</span>`;
 const dots = (l, n) => `<span class="dots">${Array.from({length: n}, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</span>`;
 const stat = (l, f) => `<span class="stat"><span>${l}</span><span class="meter"><i style="width:${Math.round(Math.min(1, f) * 100)}%"></i></span></span>`;
 const price = (n, act, id) => `<button class="btn" data-act="${act}" data-id="${id}" data-cost="${n}">${fmt(n)} ◎</button>`;
+const cprice = (n, act, id) => `<button class="btn core" data-act="${act}" data-id="${id}" data-core="${n}">${n} ◆</button>`;
 const SHEETS = {
   travel: () => {
     const c = DORDER.map(id => {
@@ -1952,7 +2039,13 @@ const SHEETS = {
   shop: () => UPG.map(u => {
     const l = SV.upgrades[u.id], ut = item('upgrades', u.id);
     return `<div class="card">${thumb('u_' + u.id)}<div class="info"><b>${ut.n}</b><small>${ut.d}</small>${dots(l, 3)}</div>${l >= 3 ? tag(tr('maxed')) : price(UPG_P[l], 'upg', u.id)}</div>`;
-  }).join(''),
+  }).join('') + `<h3 class="sec">${tr('arsenal')}<small>${tr('arsenalNote')}</small></h3>` + ARS.map(a => {
+    const l = SV.arsenal[a.id], n = a.p.length, at = item('arsenalItems', a.id);
+    return `<div class="card">${thumb('a_' + a.id)}<div class="info"><b>${at.n}</b><small>${at.d}</small>${n > 1 ? dots(l, n) : ''}</div>${l >= n ? tag(tr(n > 1 ? 'maxed' : 'equipped')) : cprice(a.p[l], 'ars', a.id)}</div>`;
+  }).join('') + (() => {
+    const at = item('arsenalItems', 'nova');
+    return `<div class="card">${thumb('a_nova')}<div class="info"><b>${at.n}</b><small>${at.d}</small>${dots(SV.novas, NOVA.max)}</div>${SV.novas >= NOVA.max ? tag(tr('full')) : cprice(NOVA.p, 'nova', 'nova')}</div>`;
+  })(),
   build: () => BLD.map(b => {
     const l = SV.buildings[b.id], multi = b.p.length > 1, bt = item('buildings', b.id);
     return `<div class="card">${thumb('b_' + b.id)}<div class="info"><b>${bt.n}</b><small>${bt.d}</small>${multi ? dots(l, b.p.length) : ''}</div>${l >= b.p.length ? tag(multi ? tr('maxed') : tr('built')) : price(b.p[l], 'build', b.id)}</div>`;
@@ -1991,6 +2084,7 @@ $('sh-b').addEventListener('click', e => {
   if (!b || b.disabled || mode !== 'base') return;
   const a = b.dataset.act, id = b.dataset.id;
   if (b.dataset.cost && SV.credits < +b.dataset.cost) { nope(b, tr('noFunds')); return; }
+  if (b.dataset.core && !SV.inf && SV.cores < +b.dataset.core) { nope(b, tr('noCores')); return; }
   if (a === 'claim' && b.classList.contains('ghost')) { nope(b, tr('notDone')); return; }
   if (a === 'hsel') { if (hsel !== id) { hsel = id; previewRocket(id); sfx('tap'); renderSheet(); } return; }
   if (a === 'dest') { if (!unlocked(id)) return; sfx('tap'); choice = id; SV.lastDest = id; save(); }
@@ -2004,6 +2098,13 @@ $('sh-b').addEventListener('click', e => {
     const l = SV.upgrades[id];
     if (l >= 3 || SV.credits < UPG_P[l]) return;
     SV.credits -= UPG_P[l]; SV.upgrades[id]++; save(); sfx('buy');
+  } else if (a === 'ars') {
+    const it = ARS.find(x => x.id === id), l = SV.arsenal[id];
+    if (!it || l >= it.p.length || !payCores(it.p[l])) return;
+    SV.arsenal[id]++; save(); sfx('buy');
+  } else if (a === 'nova') {
+    if (SV.novas >= NOVA.max || !payCores(NOVA.p)) return;
+    SV.novas++; save(); sfx('buy');
   } else if (a === 'build') {
     const bd = BLD.find(x => x.id === id), l = SV.buildings[id];
     if (l >= bd.p.length || SV.credits < bd.p[l]) return;
@@ -2058,6 +2159,7 @@ addEventListener('keydown', e => {
   const k = KM[e.code];
   if (k) { keys[k] = true; if (mode !== 'base') e.preventDefault(); }
   if (e.code === 'Space') { fireKey = true; if (flightKeys()) e.preventDefault(); }
+  if (e.code === 'KeyN' && !e.repeat) nova();
   if (e.code === 'Escape' && tab) closeSheet();
 });
 addEventListener('keyup', e => {
@@ -2076,6 +2178,9 @@ fireBtn.addEventListener('pointerdown', e => {
   if (e.pointerId === firePtr) { firePtr = null; fireBtn.classList.remove('on'); }
 }));
 fireBtn.addEventListener('contextmenu', e => e.preventDefault());
+/* nova button: shown on every device while there is a nova left, it also tells how many are held */
+$('nova').addEventListener('pointerdown', e => { e.preventDefault(); hideGesture(); nova(); });
+$('nova').addEventListener('contextmenu', e => e.preventDefault());
 /* drag steering (touch, pen or mouse): drag anywhere and the ship follows the finger's movement, like a trackpad.
    One pixel of finger travel moves the ship DRAG_GAIN pixels on screen, so a short thumb swipe crosses the lane. */
 const DRAG_GAIN = 1.4, CAM_FOLLOW = .4;
@@ -2128,6 +2233,7 @@ function startFlight() {
   maxLives = maxL(); lives = maxLives;
   prog = 0; dodged = 0; invul = 1.2; spawnT = 1; shake = 0; vx = vy = 0;
   combo = 0; bestRun = 0; coinsRun = 0; crystRun = 0; streakRun = 0; hitRun = false;
+  coresRun = 0; redsRun = 0; redN = 0; redAt = Math.round(rand(8, 16));   // the first red meteor shows up early
   pw.magnet = 0; pw.x2 = 0; shieldOn = !!rspec.shieldRegen; shieldSrc = shieldOn ? 'perk' : ''; shieldT = 0; regenT = 0; lastPw = '';
   coinT = 1.2; crystT = rand(5, 9); powT = powInt() * .6;
   renderHearts(); $('dodged').textContent = '0'; updLoot(); pbarEl.style.width = '0%'; pbLast = 0; $('pws').innerHTML = '';
@@ -2135,7 +2241,7 @@ function startFlight() {
   S2.add(ship); ship.position.set(0, 0, 0); ship.rotation.set(0, 0, 0); ship.visible = true;
   mets.forEach(m => { m.on = false; m.h.visible = false; });
   pk.forEach(offPick);
-  clearFx(true);
+  clearFx(true); $('nova-n').textContent = SV.novas; $('fhint').textContent = hintTxt();
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // Space must not press a button
   streaks.visible = true;
   for (const k in PL) PL[k].visible = k === choice;
@@ -2163,7 +2269,7 @@ function hit(m) {
   lives--; setLives(lives); invul = rspec.inv; shake = .8; combo = 0; hitRun = true;
   $('flash').animate([{opacity: .55}, {opacity: 0}], {duration: 450});
   if (lives <= 0) {
-    mode = 'over'; ship.visible = false; engineOff(); show('fire', false);
+    mode = 'over'; ship.visible = false; engineOff(); show('fire', false); show('nova', false);
     boom(ship.position, 50, 10);
     setTimeout(() => finishRun(false), 1100);
   }
@@ -2192,6 +2298,7 @@ function renderResult() {
   $('msg-p').textContent = R.win ? dt.fact + ' ' + tr('dragOrbit') : tr('lossText', {pct: R.pct, name: dt.name, keep: R.keep});
   const rows = [[tr('coins'), fmt(R.coins)], [tr('crystals'), R.cryst + ' × 10'], [tr('streaks'), R.streaks + ' × 5'], [tr('multiplier'), '×' + dec(R.mult)]];
   if (R.win) rows.push([tr('arrivalBonus'), '+' + R.bonus], [tr('livesLeft'), '+' + R.lifeB]);
+  rows.push([tr('cores'), '+' + R.cores + ' ◆']);
   $('res').innerHTML = rows.map(([a, b]) => '<span>' + a + '</span><b>' + b + '</b>').join('');
 }
 function finishRun(win) {
@@ -2204,12 +2311,13 @@ function finishRun(win) {
     SV.reached[cfg.id]++; if (!hitRun) SV.stats.flawless++;
   } else r.total = Math.max(10, Math.round(loot * (SV.buildings.bank ? .75 : .5)));
   SV.credits += r.total; SV.stats.runs++; SV.stats.dodged += dodged; SV.stats.coins += coinsRun;
+  SV.cores += coresRun; SV.stats.reds += redsRun;   // cores are kept in full, win or lose
   SV.stats.bestStreak = Math.max(SV.stats.bestStreak, bestRun);
   save(); sfx(win ? 'win' : 'lose');
-  lastRun = {win, id: cfg.id, mult, bonus: r.bonus, lifeB: r.lifeB, coins: coinsRun, cryst: crystRun, streaks: streakRun,
+  lastRun = {win, id: cfg.id, mult, bonus: r.bonus, lifeB: r.lifeB, coins: coinsRun, cryst: crystRun, streaks: streakRun, cores: coresRun,
     pct: Math.round(prog * 100), keep: SV.buildings.bank ? 75 : 50};
   renderResult();
-  show('again', !win); show('hud', false); show('gest', false); show('fire', false); aimRing.visible = false; drag.id = null; firePtr = null; show('msg', true);
+  show('again', !win); show('hud', false); show('gest', false); show('fire', false); show('nova', false); aimRing.visible = false; drag.id = null; firePtr = null; show('msg', true);
   const t0 = performance.now();
   const step = () => {
     const k = Math.min(1, (performance.now() - t0) / 900);
@@ -2235,9 +2343,17 @@ function drawFlight(t, dt) {
   if (mode === 'flight') {
     prog = Math.min(1, prog + dt / cfg.dur);
     const pb = Math.round(prog * 400); if (pb !== pbLast) { pbLast = pb; pbarEl.style.width = pb / 4 + '%'; }
-    if (prog >= 1) { mode = 'arriving'; show('fire', false); fadeTo(setupArrive); }
+    if (prog >= 1) { mode = 'arriving'; show('fire', false); show('nova', false); fadeTo(setupArrive); }
     fireT -= dt;
-    if ((fireKey || firePtr !== null) && fireT <= 0) { shoot(); fireT = 1 / rspec.fire.rate; }
+    /* holding fire keeps shooting as always; with the charged shot bought it also charges, and letting go once it is
+       ready (CHG_T seconds) fires the big bolt. The release is read here, so every way of letting go counts */
+    if (fireKey || firePtr !== null) {
+      if (fireT <= 0) { shoot(); fireT = 1 / (rspec.fire.rate * (1 + arsv('rate'))); }
+      if (SV.arsenal.charge && !chgOn && (chg += dt) >= CHG_T) { chgOn = true; fireBtn.classList.add('chg'); sfx('ready'); }
+    } else {
+      if (chgOn) { shoot(true); fireT = Math.max(fireT, .15); fireBtn.classList.remove('chg'); }
+      chg = 0; chgOn = false;
+    }
     if (pw.magnet > 0) pw.magnet -= dt;
     if (pw.x2 > 0) pw.x2 -= dt;
     if (shieldOn && shieldSrc === 'pw') { shieldT -= dt; if (shieldT <= 0) { shieldOn = false; if (rspec.shieldRegen) regenT = rspec.shieldRegen; } }
@@ -2283,6 +2399,7 @@ function drawFlight(t, dt) {
       const p = m.h.position, z0 = p.z;
       p.z += (spd + m.vz) * dt; p.x += m.vx * dt; p.y += m.vy * dt;
       m.m.rotation.x += m.sx * dt; m.m.rotation.y += m.sy * dt;
+      if (m.red) { const k = .5 + .5 * Math.sin(t * 9); m.mat.emissiveIntensity = .5 + k * .7; m.halo.scale.setScalar(4.2 + k * 1.6); m.ring.rotation.z += dt * 2; }
       if (m.fl > 0) { m.fl -= dt; m.m.scale.setScalar(1 + Math.max(0, m.fl) * 1.4); }   // a laser hit that did not break it
       if (mode === 'flight' && invul <= 0) {
         const dx = p.x - ship.position.x, dy = p.y - ship.position.y, rr = m.r * .85 + rspec.hb;
@@ -2303,7 +2420,8 @@ function drawFlight(t, dt) {
       q.body.rotation.y += dt * 3;
       if (mode === 'flight') {
         const dx = ship.position.x - p.x, dy = ship.position.y - p.y, d = Math.hypot(dx, dy);
-        if (magR > 0 && p.z > -20 && p.z < 1.5 && d < .9 + magR) q.pull = true;
+        const pr = q.kind === 'core' ? magR + 2 : magR;   // red cores come to the ship from a little further, magnet or not
+        if (pr > 0 && p.z > -20 && p.z < 1.5 && d < .9 + pr) q.pull = true;
         if (q.pull) {
           const k = Math.min(1, dt * 9);
           p.x += dx * k; p.y += dy * k; p.z += -p.z * k;
@@ -2329,7 +2447,11 @@ function drawFlight(t, dt) {
     if (!benching) ctl2.update();
   }
   cfg.obj.userData.spin.rotation.y += dt * .1;
-  if (muzT > 0) { muzT -= dt; muzzle.visible = muzT > 0 && ship.visible; }
+  /* the muzzle glow swells while a charged shot builds up and throbs once it is ready */
+  const cp = mode === 'flight' && SV.arsenal.charge ? Math.min(1, chg / CHG_T) : 0;
+  if (cp > .25) { muzzle.visible = ship.visible; muzzle.scale.setScalar(.6 + cp * 1.5 + (chgOn ? Math.sin(t * 22) * .3 : 0)); }
+  else if (muzT > 0) { muzT -= dt; muzzle.visible = muzT > 0 && ship.visible; if (muzT <= 0) muzzle.scale.setScalar(2); }
+  else if (muzzle.visible) { muzzle.visible = false; muzzle.scale.setScalar(2); }
   stepParts(dt); stepFrags(dt);
   sky2.position.copy(cam2.position);
   renderer.render(S2, cam2);
@@ -2354,7 +2476,7 @@ function applyLang(l) {
   document.querySelectorAll('[data-i18n-title]').forEach(e => e.setAttribute('title', tr(e.dataset.i18nTitle)));
   const lb = $('b-lang');
   lb.textContent = l.toUpperCase(); lb.setAttribute('aria-label', tr('langSwitch')); lb.title = tr('langSwitch');
-  $('fhint').textContent = tr('hintKeys');
+  $('fhint').textContent = hintTxt();
   if (cfg) $('dest-name').textContent = tr('headingTo', {name: item('dest', cfg.id).name});
   lastPw = ''; pwSig = -1; if (mode === 'flight') renderPw();
   labelAudio(); renderResult(); refreshBase(); renderSheet();

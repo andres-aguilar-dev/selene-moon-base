@@ -11,13 +11,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <canvas id="c"></canvas>
 <header id="top">
   <h1 data-i18n="title">Selene Moon Base</h1>
-  <div class="money"><span class="cred" data-i18n-aria="credits" aria-label="Credits"><span class="coin"></span><b id="cred">0</b></span><button id="collect" class="collect" hidden></button></div>
+  <div class="money"><span class="cred" data-i18n-aria="credits" aria-label="Credits"><span class="coin"></span><b id="cred">0</b></span><span class="cred" data-i18n-aria="cores" aria-label="Red cores"><span class="gem"></span><b id="cores">0</b></span><button id="collect" class="collect" hidden></button></div>
   <p class="hint" id="hint" data-i18n="hint">Drag to rotate · scroll or pinch to zoom</p>
 </header>
 <section id="sheet" class="sheet" hidden aria-live="polite">
@@ -34,11 +34,12 @@
 <div id="hud" hidden>
   <div class="hl"><div class="hearts" id="hearts" data-i18n-aria="lives" aria-label="Lives"></div><div class="pws" id="pws"></div></div>
   <div class="prog"><span id="dest-name"></span><div class="pbar"><i id="pbar"></i></div></div>
-  <div class="dodge"><b><span class="coin"></span><span id="loot">0</span></b><span><span data-i18n="dodged">Dodged</span> <span id="dodged">0</span></span></div>
+  <div class="dodge"><b><span class="coin"></span><span id="loot">0</span></b><b class="cr"><span class="gem"></span><span id="coreN">0</span></b><span><span data-i18n="dodged">Dodged</span> <span id="dodged">0</span></span></div>
   <p class="fhint" id="fhint"></p>
 </div>
 <div id="gest" class="gest" hidden aria-hidden="true"><i class="ar" style="--r:0deg"></i><i class="ar" style="--r:90deg"></i><i class="ar" style="--r:180deg"></i><i class="ar" style="--r:270deg"></i><i class="fg"></i></div>
 <button id="fire" class="fire" hidden data-i18n-aria="fire" aria-label="Fire"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></button>
+<button id="nova" class="nova" hidden data-i18n-aria="nova" aria-label="Nova"><span aria-hidden="true">💥</span><b id="nova-n">0</b></button>
 <div id="msg" class="panel" hidden>
   <h2 id="msg-t"></h2>
   <p id="msg-p"></p>
@@ -58,6 +59,6 @@
 <div id="fade"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="game.js?v=6"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>
