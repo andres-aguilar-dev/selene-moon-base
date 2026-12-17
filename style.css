@@ -87,6 +87,10 @@ button.card{cursor:pointer;width:100%}
 .sw.mars{background:radial-gradient(circle at 62% 60%,#b2482b 0 15%,transparent 16%),radial-gradient(circle at 30% 48%,#b2482b 0 11%,transparent 12%),linear-gradient(#fff4ee 0 13%,#d8673e 14% 88%,#fff4ee 89%)}
 .sw.jupiter{background:radial-gradient(ellipse 22% 13% at 62% 66%,#c8553d 0 98%,transparent 100%),repeating-linear-gradient(180deg,#e9d3b0 0 5px,#c99a6b 5px 9px,#f3e4c8 9px 13px,#b07a52 13px 16px)}
 .sw.saturn{background:repeating-linear-gradient(170deg,#f4a64a 0 6px,#f8c46a 6px 11px,#e88a3e 11px 15px)}
+.sw.uranus{background:linear-gradient(100deg,transparent 46%,#e4fbfb 47% 51%,transparent 52%),repeating-linear-gradient(180deg,#a6e8ea 0 7px,#93dde2 7px 13px,#b6eff1 13px 19px)}
+.sw.neptune{background:radial-gradient(ellipse 22% 12% at 60% 60%,#1c2f8a 0 98%,transparent 100%),repeating-linear-gradient(180deg,#3457d5 0 7px,#2c4bc4 7px 12px,#3e66e0 12px 18px)}
+.sw.pluto{background:radial-gradient(circle at 44% 46%,#f6ecdc 0 13%,transparent 14%),radial-gradient(circle at 60% 46%,#f6ecdc 0 13%,transparent 14%),radial-gradient(circle at 52% 60%,#f6ecdc 0 12%,transparent 13%),radial-gradient(circle at 22% 70%,#7d5a48 0 16%,transparent 17%),#c9a888}
+.sw.proxima{background:radial-gradient(circle at 34% 40%,#ff7a4a 0 9%,transparent 10%),radial-gradient(circle at 66% 64%,#4a1a2c 0 20%,transparent 21%),#6d2a3c;box-shadow:0 0 10px #ff4a3a}
 .panel{position:fixed;left:50%;bottom:clamp(16px,4vw,32px);transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:rgba(21,14,53,.88);border:2px solid var(--edge);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),0 12px 40px rgba(5,0,20,.5);border-radius:22px;padding:16px 18px;z-index:3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .panel h2{margin:0 0 6px;font-size:24px;font-weight:600;line-height:1.15}
 .panel p{margin:0 0 8px;font-size:15px}

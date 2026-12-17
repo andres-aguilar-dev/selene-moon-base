@@ -715,7 +715,69 @@ function makeJupiter() {
   g.rotation.z = .08; g.userData.spin = spin;
   return g;
 }
-/* the four destinations hang in the base sky: [object, spin speed] */
+/* the far destinations: Uranus rolls on its side with thin rings, Neptune has its dark spot, Pluto its pale heart,
+   and Proxima b is a scorched world lit by its red dwarf, which rides along as part of the model */
+const uraTex = canvasTex(256, 128, (x, w, h) => {
+  const c = ['#a6e8ea', '#93dde2', '#b6eff1', '#9ae2e6', '#c2f3f3'];
+  for (let i = 0; i < 9; i++) { x.fillStyle = c[i % c.length]; x.fillRect(0, i * h / 9, w, h / 9 + 1); }
+});
+function makeUranus() {
+  const g = new THREE.Group(), spin = G(g);
+  spin.add(mk(new THREE.SphereGeometry(2, 36, 24), M(0xffffff, {map: uraTex}), 0, 0, 0, {w: .09}));
+  const ring = new THREE.Group(); ring.rotation.set(Math.PI / 2 - .5, 0, 0); g.add(ring);
+  ring.add(new THREE.Mesh(new THREE.RingGeometry(2.85, 2.95, 72), B(0xe4fbfb, {side: THREE.DoubleSide})));
+  ring.add(new THREE.Mesh(new THREE.RingGeometry(3.2, 3.38, 72), B(0x86c4d4, {side: THREE.DoubleSide})));
+  g.rotation.z = 1.35; g.userData.spin = spin;
+  return g;
+}
+const nepTex = canvasTex(512, 256, (x, w, h) => {
+  const c = ['#3457d5', '#2c4bc4', '#3e66e0', '#2a45b8', '#4773ea'];
+  let y = 0, i = 0;
+  while (y < h) { const b = 18 + (i * 31 % 17) * 2; x.fillStyle = c[i % c.length]; x.fillRect(0, y, w, b); y += b; i++; }
+  x.fillStyle = '#1c2f8a'; x.beginPath(); x.ellipse(300, 150, 40, 20, 0, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.8)';
+  [[330, 122, 30, 4], [120, 80, 44, 4], [440, 190, 30, 3]].forEach(([cx, cy, rx, ry]) => { x.beginPath(); x.ellipse(cx, cy, rx, ry, -.1, 0, 7); x.fill(); });
+});
+function makeNeptune() {
+  const g = new THREE.Group(), spin = G(g);
+  spin.add(mk(new THREE.SphereGeometry(1.9, 36, 24), M(0xffffff, {map: nepTex}), 0, 0, 0, {w: .09}));
+  g.add(glow(0x5f8bff, 7, .4));
+  g.rotation.z = .45; g.userData.spin = spin;
+  return g;
+}
+const pluTex = canvasTex(512, 256, (x, w, h) => {
+  x.fillStyle = '#c9a888'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#7d5a48';
+  [[70, 150, 70, 30], [200, 190, 50, 22], [430, 160, 60, 26], [150, 60, 40, 14]].forEach(([cx, cy, rx, ry]) => { x.beginPath(); x.ellipse(cx, cy, rx, ry, .2, 0, 7); x.fill(); });
+  x.fillStyle = '#f6ecdc';   // the heart
+  x.beginPath(); x.arc(286, 112, 26, 0, 7); x.arc(332, 112, 26, 0, 7); x.fill();
+  x.beginPath(); x.moveTo(262, 122); x.lineTo(356, 122); x.lineTo(309, 180); x.closePath(); x.fill();
+  x.fillStyle = '#e3d2bc'; x.fillRect(0, 0, w, 16);
+});
+function makePluto() {
+  const g = new THREE.Group(), spin = G(g);
+  spin.add(mk(new THREE.SphereGeometry(1, 32, 20), M(0xffffff, {map: pluTex}), 0, 0, 0, {w: .05}));
+  g.add(glow(0xe8d4c0, 3.4, .25));
+  g.rotation.z = -.3; g.userData.spin = spin;
+  return g;
+}
+const proxTex = canvasTex(512, 256, (x, w, h) => {
+  x.fillStyle = '#6d2a3c'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#4a1a2c';
+  [[90, 90, 60, 34], [250, 170, 80, 30], [410, 80, 56, 30], [470, 200, 40, 18]].forEach(([cx, cy, rx, ry]) => { x.beginPath(); x.ellipse(cx, cy, rx, ry, .3, 0, 7); x.fill(); });
+  x.fillStyle = '#ff7a4a';
+  [[150, 150, 30, 5], [330, 110, 40, 5], [60, 200, 26, 4], [440, 140, 24, 4], [230, 60, 30, 4]].forEach(([cx, cy, rx, ry]) => { x.beginPath(); x.ellipse(cx, cy, rx, ry, -.3, 0, 7); x.fill(); });
+});
+function makeProxima() {
+  const g = new THREE.Group(), spin = G(g);
+  spin.add(mk(new THREE.SphereGeometry(1.7, 32, 20), M(0xffffff, {map: proxTex}), 0, 0, 0, {w: .08}));
+  g.add(glow(0xff4a3a, 6.4, .45));
+  const sun = G(g, 4.6, 2.7, -9);
+  sun.add(new THREE.Mesh(new THREE.SphereGeometry(.8, 20, 14), B(0xffb38a, {fog: false})), glow(0xff3a2a, 8, .85));
+  g.rotation.z = .2; g.userData.spin = spin;
+  return g;
+}
+/* the four near destinations hang in the base sky: [object, spin speed]. The far ones are left out so it stays uncluttered */
 const planet = makeSaturn(), earth = makeEarth(), mars = makeMars(), jupiter = makeJupiter();
 const skyPl = [[planet, .08], [earth, .12], [mars, .1], [jupiter, .06]];
 skyPl.forEach(p => sky.add(p[0]));
@@ -954,7 +1016,7 @@ const I18N = {
     t_travel: 'Choose a destination', t_hangar: 'Hangar', t_shop: 'Upgrade shop', t_build: 'Expand the base', t_missions: 'Missions',
     lives: 'Lives', agility: 'Agility', dodged: 'Dodged', headingTo: 'Heading to {name}',
     hintKeys: 'Arrows or WASD: dodge and collect coins · Space: shoot', fire: 'Fire', laser: 'Laser',
-    hintCharge: ' · hold and release: charged shot', hintNova: ' · N: Nova', nova: 'Nova', cores: 'Red cores', arsenal: 'Arsenal', arsenalNote: 'Paid with red cores ◆: shoot down the glowing red meteors', noCores: 'Not enough red cores', coreFt: '+1 ◆', full: 'Full', enemyFt: 'Enemies!',
+    hintCharge: ' · hold and release: charged shot', hintNova: ' · N: Nova', nova: 'Nova', cores: 'Red cores', arsenal: 'Arsenal', arsenalNote: 'Paid with red cores ◆: shoot down the glowing red meteors', noCores: 'Not enough red cores', coreFt: '+1 ◆', full: 'Full', enemyFt: 'Enemies!', bossFt: 'Mothership!',
     earned: 'You earned', retry: 'Retry', home: 'Back to base',
     musicOn: 'Music: on', musicOff: 'Music: off', soundOn: 'Sound: on', soundOff: 'Sound: off',
     musicTip: 'Music (M)', soundTip: 'Sound (mutes everything)', langSwitch: 'Cambiar a español',
@@ -985,10 +1047,14 @@ const I18N = {
       earth: {n: 'Earth', name: 'Earth', km: '384,400 km', diff: 'Easy', title: 'You reached Earth!', fact: 'Oceans cover 71% of the planet.'},
       mars: {n: 'Mars', name: 'Mars', km: '55 to 400 million km', diff: 'Medium', title: 'You reached Mars!', fact: 'It is home to Olympus Mons, a volcano about two and a half times taller than Everest.'},
       jupiter: {n: 'Jupiter', name: 'Jupiter', km: '590 to 970 million km', diff: 'Hard', title: 'You reached Jupiter!', fact: 'Its Great Red Spot is a storm bigger than Earth.'},
-      saturn: {n: 'Saturn', name: 'Saturn', km: '1,200 to 1,660 million km', diff: 'Very hard', title: 'You reached Saturn!', fact: 'It is so light it would float in water, and its rings are made of ice and rock.'}
+      saturn: {n: 'Saturn', name: 'Saturn', km: '1,200 to 1,660 million km', diff: 'Very hard', title: 'You reached Saturn!', fact: 'It is so light it would float in water, and its rings are made of ice and rock.'},
+      uranus: {n: 'Uranus', name: 'Uranus', km: '2,600 to 3,200 million km', diff: 'Extreme', title: 'You reached Uranus!', fact: 'It spins lying on its side, tilted 98 degrees, so it rolls around the Sun like a ball.'},
+      neptune: {n: 'Neptune', name: 'Neptune', km: '4,300 to 4,700 million km', diff: 'Brutal', title: 'You reached Neptune!', fact: 'It has the fastest winds in the solar system: more than 2,000 km/h.'},
+      pluto: {n: 'Pluto', name: 'Pluto', km: '4,300 to 7,500 million km', diff: 'Nightmare', title: 'You reached Pluto!', fact: 'This dwarf planet wears a giant pale heart; its left half is a plain of nitrogen ice about 1,000 km wide.'},
+      proxima: {n: 'Proxima b', name: 'Proxima b', km: '4.2 light-years (40 trillion km)', diff: 'Legendary', title: 'You reached Proxima b!', fact: 'It orbits Proxima Centauri, the closest star to the Sun, and its year lasts only 11 days.'}
     },
     missions: {
-      r_earth: 'Reach Earth', r_mars: 'Reach Mars', r_jupiter: 'Reach Jupiter', r_saturn: 'Reach Saturn',
+      r_earth: 'Reach Earth', r_mars: 'Reach Mars', r_jupiter: 'Reach Jupiter', r_saturn: 'Reach Saturn', r_uranus: 'Reach Uranus', r_neptune: 'Reach Neptune', r_pluto: 'Reach Pluto', r_proxima: 'Reach Proxima b',
       dodge500: 'Dodge 500 meteors', coins300: 'Collect 300 coins', flawless: 'Reach a planet without losing a life',
       streak40: 'Dodge 40 meteors in a row', build3: 'Build 3 buildings', rockets3: 'Own 3 ships', reds10: 'Destroy 10 red meteors', kills25: 'Shoot down 25 enemy ships'
     }
@@ -1000,7 +1066,7 @@ const I18N = {
     t_travel: 'Elige un destino', t_hangar: 'Hangar', t_shop: 'Tienda de mejoras', t_build: 'Ampliar la base', t_missions: 'Misiones',
     lives: 'Vidas', agility: 'Agilidad', dodged: 'Esquivados', headingTo: 'Rumbo a {name}',
     hintKeys: 'Flechas o WASD: esquiva y recoge monedas · Espacio: dispara', fire: 'Disparar', laser: 'Láser',
-    hintCharge: ' · mantén y suelta: disparo cargado', hintNova: ' · N: Nova', nova: 'Nova', cores: 'Núcleos rojos', arsenal: 'Arsenal', arsenalNote: 'Se paga con núcleos rojos ◆: derriba los meteoritos rojos que brillan', noCores: 'Te faltan núcleos rojos', coreFt: '+1 ◆', full: 'Lleno', enemyFt: '¡Enemigos!',
+    hintCharge: ' · mantén y suelta: disparo cargado', hintNova: ' · N: Nova', nova: 'Nova', cores: 'Núcleos rojos', arsenal: 'Arsenal', arsenalNote: 'Se paga con núcleos rojos ◆: derriba los meteoritos rojos que brillan', noCores: 'Te faltan núcleos rojos', coreFt: '+1 ◆', full: 'Lleno', enemyFt: '¡Enemigos!', bossFt: '¡Nave nodriza!',
     earned: 'Ganaste', retry: 'Reintentar', home: 'Volver a la base',
     musicOn: 'Música: activada', musicOff: 'Música: apagada', soundOn: 'Sonido: activado', soundOff: 'Sonido: apagado',
     musicTip: 'Música (M)', soundTip: 'Sonido (silencia todo)', langSwitch: 'Switch to English',
@@ -1031,10 +1097,14 @@ const I18N = {
       earth: {n: 'Tierra', name: 'la Tierra', km: '384.400 km', diff: 'Fácil', title: '¡Llegaste a la Tierra!', fact: 'Los océanos cubren el 71 % del planeta.'},
       mars: {n: 'Marte', name: 'Marte', km: '55 a 400 millones de km', diff: 'Media', title: '¡Llegaste a Marte!', fact: 'Allí está el Monte Olimpo, un volcán unas dos veces y media más alto que el Everest.'},
       jupiter: {n: 'Júpiter', name: 'Júpiter', km: '590 a 970 millones de km', diff: 'Difícil', title: '¡Llegaste a Júpiter!', fact: 'Su Gran Mancha Roja es una tormenta más grande que la Tierra.'},
-      saturn: {n: 'Saturno', name: 'Saturno', km: '1.200 a 1.660 millones de km', diff: 'Muy difícil', title: '¡Llegaste a Saturno!', fact: 'Es tan poco denso que flotaría en el agua, y sus anillos son de hielo y roca.'}
+      saturn: {n: 'Saturno', name: 'Saturno', km: '1.200 a 1.660 millones de km', diff: 'Muy difícil', title: '¡Llegaste a Saturno!', fact: 'Es tan poco denso que flotaría en el agua, y sus anillos son de hielo y roca.'},
+      uranus: {n: 'Urano', name: 'Urano', km: '2.600 a 3.200 millones de km', diff: 'Extrema', title: '¡Llegaste a Urano!', fact: 'Gira acostado, inclinado 98 grados, así que da la vuelta al Sol rodando como una pelota.'},
+      neptune: {n: 'Neptuno', name: 'Neptuno', km: '4.300 a 4.700 millones de km', diff: 'Brutal', title: '¡Llegaste a Neptuno!', fact: 'Tiene los vientos más rápidos del sistema solar: más de 2.000 km/h.'},
+      pluto: {n: 'Plutón', name: 'Plutón', km: '4.300 a 7.500 millones de km', diff: 'Pesadilla', title: '¡Llegaste a Plutón!', fact: 'Este planeta enano luce un gran corazón claro; su mitad izquierda es una llanura de hielo de nitrógeno de unos 1.000 km de ancho.'},
+      proxima: {n: 'Próxima b', name: 'Próxima b', km: '4,2 años luz (40 billones de km)', diff: 'Legendaria', title: '¡Llegaste a Próxima b!', fact: 'Gira alrededor de Próxima Centauri, la estrella más cercana al Sol, y su año dura solo 11 días.'}
     },
     missions: {
-      r_earth: 'Llega a la Tierra', r_mars: 'Llega a Marte', r_jupiter: 'Llega a Júpiter', r_saturn: 'Llega a Saturno',
+      r_earth: 'Llega a la Tierra', r_mars: 'Llega a Marte', r_jupiter: 'Llega a Júpiter', r_saturn: 'Llega a Saturno', r_uranus: 'Llega a Urano', r_neptune: 'Llega a Neptuno', r_pluto: 'Llega a Plutón', r_proxima: 'Llega a Próxima b',
       dodge500: 'Esquiva 500 meteoritos', coins300: 'Recoge 300 monedas', flawless: 'Llega a un planeta sin perder vidas',
       streak40: 'Esquiva 40 meteoritos seguidos', build3: 'Construye 3 edificios', rockets3: 'Consigue 3 naves', reds10: 'Destruye 10 meteoritos rojos', kills25: 'Derriba 25 naves enemigas'
     }
@@ -1103,20 +1173,30 @@ const BLD = [
   {id: 'radar', x: -2.9, z: -2.5, p: [500]}
 ];
 const MINE = {rate: [0, 4, 8, 12], cap: [0, 100, 200, 300]};
-const DORDER = ['earth', 'mars', 'jupiter', 'saturn'];
-/* rew = reward shown on the card; core = red cores a red meteor drops; hp = how much tougher its meteors are against lasers; dur = seconds of flight; spd/acc = meteor speed; int = spawn interval; mult = loot multiplier;
+const DORDER = ['earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'proxima'];
+/* en = enemies per wave and waves: [drones, gunships, waves, interceptors, heavies]; boss = the last wave is the mothership; eh/ef/eb = enemy toughness, fire rate
+   and bolt speed (kept apart from hp so the far planets can sharpen the enemies without turning every rock into a wall);
+   rew = reward shown on the card; core = red cores a red meteor drops; hp = how much tougher its meteors are against lasers; dur = seconds of flight; spd/acc = meteor speed; int = spawn interval; mult = loot multiplier;
    px/py/s0/s1 = where the planet sits and grows during the flight; S/R = planet scale and orbit radius on arrival */
 const DEST = {
-  earth: {id: 'earth', en: [2, 0, 2], core: 1, hp: 1, rew: 150, dur: 40, spd: 36, acc: 18, int: .62, rMin: .55, rMax: 1.45, mult: 1, bonus: 40, unlock: null, px: -10, py: 5, s0: .9, s1: 2.6, S: 5, R: 14},
-  mars: {id: 'mars', en: [3, 0, 2], core: 2, hp: 1.25, rew: 270, dur: 48, spd: 37, acc: 21, int: .56, rMin: .55, rMax: 1.55, mult: 1.5, bonus: 80, unlock: 'earth', px: 10, py: 4, s0: 1.2, s1: 3.4, S: 6, R: 13},
-  jupiter: {id: 'jupiter', en: [2, 1, 3], core: 2, hp: 1.6, rew: 420, dur: 55, spd: 39, acc: 24, int: .5, rMin: .55, rMax: 1.65, mult: 2, bonus: 130, unlock: 'mars', px: -11, py: 5, s0: .45, s1: 1.5, S: 4, R: 19},
-  saturn: {id: 'saturn', en: [3, 1, 3], core: 3, hp: 2, rew: 680, dur: 60, spd: 40, acc: 26, int: .46, rMin: .55, rMax: 1.7, mult: 3, bonus: 200, unlock: 'jupiter', px: 11, py: 5, s0: .5, s1: 1.6, S: 4, R: 24}
+  earth: {id: 'earth', en: [2, 0, 2], eh: 1, ef: 1, eb: 28, core: 1, hp: 1, rew: 150, dur: 40, spd: 36, acc: 18, int: .62, rMin: .55, rMax: 1.45, mult: 1, bonus: 40, unlock: null, px: -10, py: 5, s0: .9, s1: 2.6, S: 5, R: 14},
+  mars: {id: 'mars', en: [3, 0, 2], eh: 1.25, ef: 1, eb: 29, core: 2, hp: 1.25, rew: 270, dur: 48, spd: 37, acc: 21, int: .56, rMin: .55, rMax: 1.55, mult: 1.5, bonus: 80, unlock: 'earth', px: 10, py: 4, s0: 1.2, s1: 3.4, S: 6, R: 13},
+  jupiter: {id: 'jupiter', en: [2, 1, 3], eh: 1.6, ef: 1, eb: 30.4, core: 2, hp: 1.6, rew: 420, dur: 55, spd: 39, acc: 24, int: .5, rMin: .55, rMax: 1.65, mult: 2, bonus: 130, unlock: 'mars', px: -11, py: 5, s0: .45, s1: 1.5, S: 4, R: 19},
+  saturn: {id: 'saturn', en: [3, 1, 3], eh: 2, ef: 1, eb: 32, core: 3, hp: 2, rew: 680, dur: 60, spd: 40, acc: 26, int: .46, rMin: .55, rMax: 1.7, mult: 3, bonus: 200, unlock: 'jupiter', px: 11, py: 5, s0: .5, s1: 1.6, S: 4, R: 24},
+  uranus: {id: 'uranus', en: [3, 1, 3, 1, 0], eh: 2.3, ef: 1.1, eb: 34, core: 3, hp: 2.15, rew: 950, dur: 64, spd: 41, acc: 27, int: .47, rMin: .6, rMax: 1.9, mult: 3.6, bonus: 280, unlock: 'saturn', px: -11, py: 5, s0: .55, s1: 1.7, S: 4, R: 19},
+  neptune: {id: 'neptune', en: [2, 1, 4, 1, 1], eh: 2.6, ef: 1.2, eb: 36, core: 4, hp: 2.3, rew: 1250, dur: 68, spd: 42, acc: 28, int: .48, rMin: .65, rMax: 2.05, mult: 4.3, bonus: 380, unlock: 'uranus', px: 11, py: 5, s0: .6, s1: 2, S: 4.2, R: 16},
+  pluto: {id: 'pluto', en: [2, 1, 4, 2, 1], eh: 2.9, ef: 1.3, eb: 38, core: 4, hp: 2.45, rew: 1600, dur: 72, spd: 43, acc: 29, int: .49, rMin: .7, rMax: 2.2, mult: 5.2, bonus: 500, unlock: 'neptune', px: -10, py: 4.5, s0: 1.2, s1: 3.6, S: 6.5, R: 13},
+  proxima: {id: 'proxima', en: [3, 1, 4, 2, 1], boss: 1, eh: 3.2, ef: 1.4, eb: 40, core: 5, hp: 2.6, rew: 2200, dur: 80, spd: 44, acc: 30, int: .5, rMin: .75, rMax: 2.3, mult: 6.5, bonus: 700, unlock: 'pluto', px: 10, py: 4.5, s0: .8, s1: 2.4, S: 5, R: 15}
 };
 const MISSIONS = [
   {id: 'r_earth', goal: 1, get: () => SV.reached.earth, rew: 50},
   {id: 'r_mars', goal: 1, get: () => SV.reached.mars, rew: 100},
   {id: 'r_jupiter', goal: 1, get: () => SV.reached.jupiter, rew: 150},
   {id: 'r_saturn', goal: 1, get: () => SV.reached.saturn, rew: 250},
+  {id: 'r_uranus', goal: 1, get: () => SV.reached.uranus, rew: 350},
+  {id: 'r_neptune', goal: 1, get: () => SV.reached.neptune, rew: 450},
+  {id: 'r_pluto', goal: 1, get: () => SV.reached.pluto, rew: 600},
+  {id: 'r_proxima', goal: 1, get: () => SV.reached.proxima, rew: 1000},
   {id: 'dodge500', goal: 500, get: () => SV.stats.dodged, rew: 100},
   {id: 'coins300', goal: 300, get: () => SV.stats.coins, rew: 80},
   {id: 'flawless', goal: 1, get: () => SV.stats.flawless, rew: 120},
@@ -1130,7 +1210,7 @@ const MISSIONS = [
 /* ---------- save (localStorage) ---------- */
 const SKEY = 'seleneMoonBase.v1';
 const DEF = () => ({v: 1, credits: 0, cores: 0, novas: 0, arsenal: {rate: 0, power: 0, pierce: 0, charge: 0}, rocket: 'pioneer', rockets: ['pioneer'], upgrades: {magnet: 0, engines: 0, cargo: 0},
-  buildings: {mine: 0, tower: 0, lab: 0, bank: 0, radar: 0}, lastCollect: Date.now(), reached: {earth: 0, mars: 0, jupiter: 0, saturn: 0},
+  buildings: {mine: 0, tower: 0, lab: 0, bank: 0, radar: 0}, lastCollect: Date.now(), reached: {earth: 0, mars: 0, jupiter: 0, saturn: 0, uranus: 0, neptune: 0, pluto: 0, proxima: 0},
   stats: {runs: 0, dodged: 0, coins: 0, bestStreak: 0, flawless: 0, reds: 0, kills: 0}, claimed: [], lastDest: 'earth', inf: false, infBack: 0, t: 0});
 function merge(d, s) {
   if (!s || typeof s !== 'object') return d;
@@ -1223,7 +1303,7 @@ for (let i = 0; i < 3; i++) aimRing.add(new THREE.Mesh(aimGeo, aimMat));
 aimRing.visible = false;
 const orb = G(S2);
 
-const PL = {earth: makeEarth(), mars: makeMars(), jupiter: makeJupiter(), saturn: makeSaturn()};
+const PL = {earth: makeEarth(), mars: makeMars(), jupiter: makeJupiter(), saturn: makeSaturn(), uranus: makeUranus(), neptune: makeNeptune(), pluto: makePluto(), proxima: makeProxima()};
 for (const k in PL) { S2.add(PL[k]); DEST[k].obj = PL[k]; }
 
 /* speed streaks */
@@ -1274,7 +1354,8 @@ function spawn() {
   const aim = red || Math.random() < .45;
   m.on = true; m.seen = false; m.h.visible = true; m.red = red;
   m.r = red ? rand(.6, 1) : rand(cfg.rMin, cfg.rMax);
-  m.hp = Math.ceil((m.r < .8 ? 1 : m.r < 1.1 ? 2 : m.r < 1.4 ? 3 : 4) * cfg.hp) * (red ? 2 : 1); m.fl = 0; m.m.scale.setScalar(1);   // bigger rocks take more laser hits
+  /* bigger rocks take more laser hits. A red one stops getting tougher after Saturn, so its cores stay within reach */
+  m.hp = Math.ceil((m.r < .8 ? 1 : m.r < 1.1 ? 2 : m.r < 1.4 ? 3 : m.r < 1.8 ? 4 : 5) * (red ? Math.min(2, cfg.hp) : cfg.hp)) * (red ? 2 : 1); m.fl = 0; m.m.scale.setScalar(1);
   m.h.scale.setScalar(m.r);
   m.h.position.set(
     aim ? ship.position.x + (Math.random() - .5) * (red ? 1.2 : 2.5) : (Math.random() * 2 - 1) * bx * 1.2,
@@ -1292,46 +1373,90 @@ function spawn() {
    ahead of the ship at EN_Z, strafe and shoot slow purple bolts at where the ship is. Their eye flares for a moment
    before each shot, so it can be read and dodged; the shield stops a bolt like a meteor. Shot down, they drop coins.
    Meteors come at half rate while a wave is on, and a wave that is not shot down leaves after EN_LIFE seconds. */
-const EN_Z = -30, EN_LIFE = 16, EN_AT = {2: [.3, .65], 3: [.25, .52, .8]};
+const EN_Z = -30, EN_LIFE = 16, EN_AT = {2: [.3, .65], 3: [.25, .52, .8], 4: [.15, .36, .57, .78]};
+/* every = seconds between volleys, burst = shots per volley (sp = how far a burst opens), fan = bolts fired side by side,
+   lead = how much it aims ahead of a moving ship, sw/amp = strafe speed and width, tel = seconds its eye flares before firing.
+   From Uranus on come interceptors (fast, and they lead their shots: change direction to shake them off) and, from Neptune,
+   heavies (a flat fan of bolts: go over or under it). Proxima b ends with the mothership, which cycles a wide fan, a line of
+   bolts along the ship's path, a tall fan and a pair of drones; it has its own stay time and drops red cores */
 const ENT = {
   drone: {hp: 2, r: 1.35, col: 0x8a5cf0, eye: 0xff4dd2, every: 2.2, burst: 1, coins: 3, s: 1.5},
-  gun: {hp: 6, r: 1.9, col: 0x3d4a6b, eye: 0x5dff9e, every: 2.8, burst: 3, coins: 6, s: 2.1}
+  gun: {hp: 6, r: 1.9, col: 0x3d4a6b, eye: 0x5dff9e, every: 2.8, burst: 3, sp: 1.4, coins: 6, s: 2.1},
+  dart: {hp: 3, r: 1.3, col: 0x1fb5a8, eye: 0xffb62e, every: 2.3, burst: 2, lead: .7, sw: 2, amp: .6, coins: 5, s: 1.6},
+  hvy: {hp: 9, r: 2.2, col: 0x8a3348, eye: 0xff7a3d, every: 3.6, burst: 1, fan: 5, tel: .7, sw: .6, coins: 9, s: 2.4},
+  boss: {hp: 36, r: 3.2, col: 0x3a2a6b, eye: 0xff2a4a, every: 2.7, burst: 1, tel: .8, sw: .5, amp: .25, life: 24, coins: 18, cores: 3, s: 4.4, boss: 1}
 };
 function makeEnemy(t) {
   const h = G(S2), body = G(h); h.visible = false; body.scale.setScalar(t.s);
-  const mat = M(t.col, {emissive: 0x000000, emissiveIntensity: .8});
-  const hull = mk(new THREE.SphereGeometry(.62, 18, 12), mat, 0, 0, 0, {w: .05, cast: false, recv: false}); hull.scale.set(1.25, .45, 1.25); body.add(hull);
-  body.add(mk(new THREE.SphereGeometry(.32, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), B(t.eye), 0, .2, 0, {line: false, cast: false, recv: false}));
-  [-1, 1].forEach(k => body.add(mk(new THREE.BoxGeometry(.75, .08, .34), t.col, k * .98, 0, 0, {w: .04, cast: false, recv: false})));
-  if (t.burst > 1) [-1, 1].forEach(k => body.add(mk(new THREE.CylinderGeometry(.07, .07, .7, 8).rotateX(Math.PI / 2), 0x8d93b5, k * .45, -.12, .45, {w: .03, cast: false, recv: false})));
-  const eye = glow(t.eye, 1.6, .9); eye.position.set(0, -.05, .55); body.add(eye);
-  return {h, body, mat, eye, t, on: false, out: false, hp: 1, fl: 0, x0: 0, y0: 0, ph: 0, ft: 0, shots: 0, life: 0};
+  const mat = M(t.col, {emissive: 0x000000, emissiveIntensity: .8}), o = {w: .04, cast: false, recv: false}, nl = {line: false, cast: false, recv: false};
+  const eye = glow(t.eye, 1.6, .9); eye.position.set(0, -.05, .55);
+  if (t === ENT.dart) {   // an arrowhead: nose at the ship, swept wings, a tail fin
+    body.add(mk(new THREE.ConeGeometry(.34, 1.5, 6).rotateX(Math.PI / 2), mat, 0, 0, .1, o));
+    [-1, 1].forEach(k => { const w = mk(new THREE.BoxGeometry(.95, .06, .4), t.col, k * .55, 0, -.35, o); w.rotation.y = k * .55; body.add(w); });
+    body.add(mk(new THREE.BoxGeometry(.06, .42, .4), t.col, 0, .22, -.45, o));
+    body.add(mk(new THREE.SphereGeometry(.16, 10, 8), B(t.eye), 0, .13, .2, nl));
+    eye.position.set(0, 0, .9);
+  } else if (t === ENT.hvy) {   // an armoured block with a row of five cannons
+    body.add(mk(new THREE.CylinderGeometry(.62, .78, .5, 8), mat, 0, 0, 0, o));
+    body.add(mk(new THREE.SphereGeometry(.3, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), B(t.eye), 0, .25, 0, nl));
+    [-1, 1].forEach(k => body.add(mk(new THREE.BoxGeometry(.3, .62, .9), t.col, k * .86, 0, 0, o)));
+    for (let i = -2; i <= 2; i++) body.add(mk(new THREE.CylinderGeometry(.06, .06, .6, 8).rotateX(Math.PI / 2), 0x8d93b5, i * .24, -.12, .6, {w: .03, cast: false, recv: false}));
+    eye.position.set(0, -.1, .8);
+  } else if (t.boss) {   // a wide saucer with a lit rim, a dark dome and a glowing core underneath
+    const hull = mk(new THREE.SphereGeometry(.62, 28, 14), mat, 0, 0, 0, o); hull.scale.set(1.3, .34, 1.3); body.add(hull);
+    body.add(mk(new THREE.SphereGeometry(.4, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), 0x1d1540, 0, .12, 0, o));
+    body.add(mk(new THREE.TorusGeometry(.82, .05, 6, 40).rotateX(Math.PI / 2), B(t.eye), 0, 0, 0, nl));
+    for (let i = 0; i < 8; i++) body.add(mk(new THREE.SphereGeometry(.05, 8, 6), B(0xffc533), Math.cos(i * Math.PI / 4) * .66, .1, Math.sin(i * Math.PI / 4) * .66, nl));
+    body.add(mk(new THREE.SphereGeometry(.22, 14, 10), B(t.eye), 0, -.2, 0, nl));
+    [-1, 1].forEach(k => body.add(mk(new THREE.BoxGeometry(.5, .07, .26), t.col, k * 1.02, 0, 0, o)));
+    eye.position.set(0, -.2, .3);
+  } else {
+    const hull = mk(new THREE.SphereGeometry(.62, 18, 12), mat, 0, 0, 0, {w: .05, cast: false, recv: false}); hull.scale.set(1.25, .45, 1.25); body.add(hull);
+    body.add(mk(new THREE.SphereGeometry(.32, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), B(t.eye), 0, .2, 0, nl));
+    [-1, 1].forEach(k => body.add(mk(new THREE.BoxGeometry(.75, .08, .34), t.col, k * .98, 0, 0, o)));
+    if (t.burst > 1) [-1, 1].forEach(k => body.add(mk(new THREE.CylinderGeometry(.07, .07, .7, 8).rotateX(Math.PI / 2), 0x8d93b5, k * .45, -.12, .45, {w: .03, cast: false, recv: false})));
+  }
+  body.add(eye);
+  return {h, body, mat, eye, t, on: false, out: false, hp: 1, hp0: 1, fl: 0, x0: 0, y0: 0, ph: 0, ft: 0, shots: 0, vol: 0, life: 0};
 }
-const ens = [0, 1, 2, 3].map(() => makeEnemy(ENT.drone)).concat([0, 1].map(() => makeEnemy(ENT.gun)));
-const ebs = [], ebGeo = new THREE.SphereGeometry(.2, 10, 8), ebMat = B(0xf3d6ff);
-for (let i = 0; i < 24; i++) { const h = G(S2); h.visible = false; h.add(new THREE.Mesh(ebGeo, ebMat)); h.add(glow(0xb44dff, 1.9, .95)); ebs.push({h, on: false, vx: 0, vy: 0, vz: 0}); }
+/* pools hold two waves of each type, because a wave that is not shot down is still leaving when the next one comes */
+const ens = [[ENT.drone, 6], [ENT.gun, 3], [ENT.dart, 4], [ENT.hvy, 2], [ENT.boss, 1]].flatMap(([t, n]) => Array.from({length: n}, () => makeEnemy(t)));
+const ebs = [], ebGeo = new THREE.SphereGeometry(.2, 10, 8), ebMat = B(0xf3d6ff), _ed = new THREE.Vector3();
+for (let i = 0; i < 60; i++) { const h = G(S2); h.visible = false; h.add(new THREE.Mesh(ebGeo, ebMat)); h.add(glow(0xb44dff, 1.9, .95)); ebs.push({h, on: false, vx: 0, vy: 0, vz: 0}); }
 function clearEnemies() {
   ens.forEach(e => { e.on = false; e.h.visible = false; });
   ebs.forEach(b => { b.on = false; b.h.visible = false; });
   enBusy = false;
 }
+/* from = where it starts (the mothership's bay); without it, it flies in from the distance */
+function putEnemy(t, x0, y0, ft, from) {
+  const e = ens.find(e => !e.on && e.t === t); if (!e) return;
+  e.on = true; e.out = false; e.h.visible = true; e.hp = e.hp0 = Math.ceil(t.hp * cfg.eh); e.fl = 0; e.life = 0; e.shots = 0; e.vol = 0;
+  e.x0 = x0; e.y0 = y0; e.ph = Math.random() * 6.283; e.ft = ft;
+  if (from) e.h.position.copy(from); else e.h.position.set(x0, y0 + 6, -120);
+}
 function spawnWave() {
-  const [nd, ng] = cfg.en, list = Array(nd).fill(ENT.drone).concat(Array(ng).fill(ENT.gun));
-  list.forEach((t, i) => {
-    const e = ens.find(e => !e.on && e.t === t); if (!e) return;
-    e.on = true; e.out = false; e.h.visible = true; e.hp = Math.ceil(t.hp * cfg.hp); e.fl = 0; e.life = 0; e.shots = 0;
-    e.x0 = (list.length < 2 ? 0 : i / (list.length - 1) * 2 - 1) * bx * .7; e.y0 = rand(-.3, .6) * by;
-    e.ph = Math.random() * 6.283; e.ft = 1.6 + i * .6;   // they open fire one after another, not all at once
-    e.h.position.set(e.x0, e.y0 + 6, -120);
-  });
-  floatTxt(tr('enemyFt'), ship.position, 'rd'); sfx('warn');
+  const [nd, ng, nw, ni = 0, nh = 0] = cfg.en, T = ENT, boss = cfg.boss && waveI === nw;   // the mothership is the last wave, with two interceptors as escort
+  const list = boss ? [T.dart, T.boss, T.dart] : [].concat(Array(nd).fill(T.drone), Array(ng).fill(T.gun), Array(ni).fill(T.dart), Array(nh).fill(T.hvy));
+  list.forEach((t, i) => putEnemy(t, (list.length < 2 ? 0 : i / (list.length - 1) * 2 - 1) * bx * .7, t.boss ? by * .45 : rand(-.3, .6) * by, 1.6 + i * .6));   // they open fire one after another, not all at once
+  floatTxt(tr(boss ? 'bossFt' : 'enemyFt'), ship.position, 'rd'); sfx('warn');
+}
+function eBolt(p, tx, ty) {
+  const b = ebs.find(b => !b.on); if (!b) return;
+  _ed.set(tx - p.x, ty - p.y, -p.z).setLength(cfg.eb);   // the ship is at z 0
+  b.on = true; b.h.visible = true; b.h.position.set(p.x, p.y - .1, p.z + .8); b.vx = _ed.x; b.vy = _ed.y; b.vz = _ed.z;
 }
 function fireEnemy(e) {
-  const b = ebs.find(b => !b.on); if (!b) return;
-  const p = e.h.position, d = new THREE.Vector3(ship.position.x - p.x, ship.position.y - p.y, -p.z);   // the ship is at z 0
-  if (e.shots) d.x += (e.shots === 1 ? 1.4 : -1.4);   // a gunship's burst fans out, so staying on the move beats it
-  d.setLength(24 + cfg.hp * 4);
-  b.on = true; b.h.visible = true; b.h.position.set(p.x, p.y - .1, p.z + .8); b.vx = d.x; b.vy = d.y; b.vz = d.z;
+  const p = e.h.position, t = e.t, sx = ship.position.x, sy = ship.position.y, T = -p.z / cfg.eb;
+  /* where the ship will be if it keeps going: a lead shot is beaten by slowing down or turning back */
+  const lx = THREE.MathUtils.clamp(sx + vx * T, -bx, bx) - sx, ly = THREE.MathUtils.clamp(sy + vy * T, -by, by) - sy, k = t.lead || 0;
+  if (t.boss) {
+    const v = e.vol++ % 4;
+    if (v === 3) { [-1, 1].forEach(s => putEnemy(ENT.drone, THREE.MathUtils.clamp(p.x + s * 4, -bx, bx), rand(-.5, .2) * by, 1.6 + s * .3, p)); sfx('warn'); return; }
+    if (v === 1) for (let i = 0; i < 3; i++) eBolt(p, sx + lx * i / 2, sy + ly * i / 2);
+    else for (let i = v ? -2 : -3; i <= (v ? 2 : 3); i++) eBolt(p, sx + (v ? 0 : i * 1.7), sy + (v ? i * 1.7 : 0));
+  } else if (t.fan) for (let i = 0; i < t.fan; i++) eBolt(p, sx + (i - (t.fan - 1) / 2) * 1.7, sy);
+  else eBolt(p, sx + lx * k + (e.shots && t.sp ? (e.shots === 1 ? t.sp : -t.sp) : 0), sy + ly * k);   // a gunship's burst fans out, so staying on the move beats it
   sfx('eshot');
 }
 function hurtEnemy(e, dmg, mute) {
@@ -1342,8 +1467,8 @@ function hurtEnemy(e, dmg, mute) {
   boom(p, 24, 9); shatter(p, e.t.r); if (!mute) sfx('pop');
   if (mode !== 'flight') return;
   killsRun++;
-  for (let i = 0; i < e.t.coins; i++) {
-    const q = freePick('coin'); if (!q) break;
+  for (let i = 0; i < e.t.coins + (e.t.cores || 0); i++) {
+    const q = freePick(i < e.t.coins ? 'coin' : 'core'); if (!q) continue;
     placePick(q, THREE.MathUtils.clamp(p.x + rand(-1, 1), -bx, bx), THREE.MathUtils.clamp(p.y + rand(-.8, .8), -by, by), p.z - i * 2.5);
   }
 }
@@ -1353,20 +1478,20 @@ function stepEnemies(dt, t) {
   for (const e of ens) {
     if (!e.on) continue;
     const p = e.h.position; e.life += dt;
-    if (mode !== 'flight' || e.life > EN_LIFE) e.out = true;
+    if (mode !== 'flight' || e.life > (e.t.life || EN_LIFE)) e.out = true;
     if (e.out) { p.y += 14 * dt; p.z -= 40 * dt; if (p.z < -160) { e.on = false; e.h.visible = false; } continue; }
     busy = true;
     p.z += (EN_Z - p.z) * Math.min(1, dt * 1.5);
-    const sw = Math.sin(t * .9 + e.ph);
-    p.x += (THREE.MathUtils.clamp(e.x0 + sw * bx * .35, -bx, bx) - p.x) * Math.min(1, dt * 2);
+    const w = e.t.sw || .9, sw = Math.sin(t * w + e.ph);
+    p.x += (THREE.MathUtils.clamp(e.x0 + sw * bx * (e.t.amp || .35), -bx, bx) - p.x) * Math.min(1, dt * (w > 1 ? 4 : 2));
     p.y += (e.y0 + Math.sin(t * 1.3 + e.ph) * by * .25 - p.y) * Math.min(1, dt * 2);
-    e.body.rotation.z = -Math.cos(t * .9 + e.ph) * .3;
+    e.body.rotation.z = -Math.cos(t * w + e.ph) * (e.t.boss ? .08 : .3);
     if (e.fl > 0) e.fl -= dt;
     e.mat.emissive.setHex(e.fl > 0 ? 0xffffff : 0x000000);
     let tel = false;
     if (p.z > EN_Z - 6) {   // it only shoots once it is in place
-      e.ft -= dt; tel = e.ft < .45;
-      if (e.ft <= 0) { fireEnemy(e); if (++e.shots < e.t.burst) e.ft = .2; else { e.shots = 0; e.ft = e.t.every * rand(.85, 1.2); } }
+      e.ft -= dt; tel = e.ft < (e.t.tel || .45);
+      if (e.ft <= 0) { fireEnemy(e); if (++e.shots < e.t.burst) e.ft = .2; else { e.shots = 0; e.ft = e.t.every / cfg.ef * rand(.85, 1.2); } }
     }
     e.eye.scale.setScalar(tel ? 2.8 + Math.sin(t * 40) * .5 : 1.6);
   }
@@ -1587,7 +1712,7 @@ function nova() {
   if (mode !== 'flight' || SV.novas < 1) return;
   SV.novas--; save(); updNova();
   for (const m of mets) if (m.on) zap(m, 1e9, true);
-  for (const e of ens) if (e.on && !e.out) hurtEnemy(e, 1e9, true);
+  for (const e of ens) if (e.on && !e.out) hurtEnemy(e, e.t.boss ? e.hp0 * .4 : 1e9, true);   // a nova only dents the mothership
   ebs.forEach(b => { b.on = false; b.h.visible = false; });
   boom(ship.position, 30, 16); shake = .6; sfx('boom');
   $('flash').animate([{opacity: .7, background: '#fff'}, {opacity: 0, background: '#ffd0d0'}], {duration: 600});
@@ -2015,6 +2140,8 @@ function openSheet(t) {
   if (t === 'hangar') enterHangar();
   $('sh-b').scrollTop = 0;
   renderSheet();
+  /* eight destinations do not fit at once: bring the chosen one into view */
+  if (t === 'travel') { const c = $('sh-b').querySelector('.card.sel'); if (c) c.scrollIntoView({block: 'center'}); }
 }
 function closeSheet(quick) {
   if (!quick) sfx('close');
