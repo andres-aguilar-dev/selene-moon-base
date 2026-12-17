@@ -777,9 +777,11 @@ function makeProxima() {
   g.rotation.z = .2; g.userData.spin = spin;
   return g;
 }
-/* the four near destinations hang in the base sky: [object, spin speed]. The far ones are left out so it stays uncluttered */
+/* every destination hangs in the base sky: [object, spin speed]. The four near ones are in the opening view; the four far ones
+   sit around the rest of the sky (see resize), so they turn up one after another as the base is dragged around */
 const planet = makeSaturn(), earth = makeEarth(), mars = makeMars(), jupiter = makeJupiter();
-const skyPl = [[planet, .08], [earth, .12], [mars, .1], [jupiter, .06]];
+const uranus = makeUranus(), neptune = makeNeptune(), pluto = makePluto(), proxima = makeProxima();
+const skyPl = [[planet, .08], [earth, .12], [mars, .1], [jupiter, .06], [uranus, .07], [neptune, .09], [pluto, .1], [proxima, .08]];
 skyPl.forEach(p => sky.add(p[0]));
 
 const starGeo = new THREE.BufferGeometry();
@@ -864,6 +866,10 @@ function resize() {
     mars.position.copy(at(Math.min(.8, .92 - .04 / vw), tall ? -.6 : -.3));
     jupiter.position.copy(at(-Math.min(.74, .92 - .052 / vw), tall ? -.48 : -.56));
     planet.scale.setScalar(k); earth.scale.setScalar(k); mars.scale.setScalar(k * .9); jupiter.scale.setScalar(k * .8);
+    /* the far ones take the same kind of spots (upper and lower corners) in the views further round, one every fifth of a turn or so */
+    const far = (o, fx, fy, a, s) => { o.position.copy(at(fx, fy)).applyAxisAngle(THREE.Object3D.DefaultUp, a); o.scale.setScalar(k * s); };
+    far(uranus, -Math.min(.6, .92 - .07 / vw), tall ? .56 : .34, 1.45, .7); far(neptune, Math.min(.7, .92 - .05 / vw), tall ? -.52 : -.4, 2.6, .8);
+    far(pluto, Math.min(.66, .92 - .04 / vw), .5, -2.6, .9); far(proxima, -Math.min(.5, .92 - .1 / vw), tall ? -.5 : -.42, -1.45, .65);
     placed = true;
   }
   starMat.uniforms.pr.value = renderer.getPixelRatio();
@@ -1016,7 +1022,7 @@ const I18N = {
     t_travel: 'Choose a destination', t_hangar: 'Hangar', t_shop: 'Upgrade shop', t_build: 'Expand the base', t_missions: 'Missions',
     lives: 'Lives', agility: 'Agility', dodged: 'Dodged', headingTo: 'Heading to {name}',
     hintKeys: 'Arrows or WASD: dodge and collect coins · Space: shoot', fire: 'Fire', laser: 'Laser',
-    hintCharge: ' · hold and release: charged shot', hintNova: ' · N: Nova', nova: 'Nova', cores: 'Red cores', arsenal: 'Arsenal', arsenalNote: 'Paid with red cores ◆: shoot down the glowing red meteors', noCores: 'Not enough red cores', coreFt: '+1 ◆', full: 'Full', enemyFt: 'Enemies!', bossFt: 'Mothership!',
+    hintCharge: ' · hold and release: charged shot', hintNova: ' · N: Nova', nova: 'Nova', cores: 'Red cores', arsenal: 'Arsenal', arsenalNote: 'Paid with red cores ◆: shoot down the glowing red meteors', noCores: 'Not enough red cores', coreFt: '+1 ◆', full: 'Full', enemyFt: 'Enemies!', bossFt: 'Mothership!', bossN: 'Mothership', boss2Ft: 'Star Devourer!', boss2N: 'Star Devourer', rageFt: 'It is enraged!',
     earned: 'You earned', retry: 'Retry', home: 'Back to base',
     musicOn: 'Music: on', musicOff: 'Music: off', soundOn: 'Sound: on', soundOff: 'Sound: off',
     musicTip: 'Music (M)', soundTip: 'Sound (mutes everything)', langSwitch: 'Cambiar a español',
@@ -1066,7 +1072,7 @@ const I18N = {
     t_travel: 'Elige un destino', t_hangar: 'Hangar', t_shop: 'Tienda de mejoras', t_build: 'Ampliar la base', t_missions: 'Misiones',
     lives: 'Vidas', agility: 'Agilidad', dodged: 'Esquivados', headingTo: 'Rumbo a {name}',
     hintKeys: 'Flechas o WASD: esquiva y recoge monedas · Espacio: dispara', fire: 'Disparar', laser: 'Láser',
-    hintCharge: ' · mantén y suelta: disparo cargado', hintNova: ' · N: Nova', nova: 'Nova', cores: 'Núcleos rojos', arsenal: 'Arsenal', arsenalNote: 'Se paga con núcleos rojos ◆: derriba los meteoritos rojos que brillan', noCores: 'Te faltan núcleos rojos', coreFt: '+1 ◆', full: 'Lleno', enemyFt: '¡Enemigos!', bossFt: '¡Nave nodriza!',
+    hintCharge: ' · mantén y suelta: disparo cargado', hintNova: ' · N: Nova', nova: 'Nova', cores: 'Núcleos rojos', arsenal: 'Arsenal', arsenalNote: 'Se paga con núcleos rojos ◆: derriba los meteoritos rojos que brillan', noCores: 'Te faltan núcleos rojos', coreFt: '+1 ◆', full: 'Lleno', enemyFt: '¡Enemigos!', bossFt: '¡Nave nodriza!', bossN: 'Nave nodriza', boss2Ft: '¡Devorador de estrellas!', boss2N: 'Devorador de estrellas', rageFt: '¡Está furioso!',
     earned: 'Ganaste', retry: 'Reintentar', home: 'Volver a la base',
     musicOn: 'Música: activada', musicOff: 'Música: apagada', soundOn: 'Sonido: activado', soundOff: 'Sonido: apagado',
     musicTip: 'Música (M)', soundTip: 'Sonido (silencia todo)', langSwitch: 'Switch to English',
@@ -1174,19 +1180,22 @@ const BLD = [
 ];
 const MINE = {rate: [0, 4, 8, 12], cap: [0, 100, 200, 300]};
 const DORDER = ['earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'proxima'];
-/* en = enemies per wave and waves: [drones, gunships, waves, interceptors, heavies]; boss = the last wave is the mothership; eh/ef/eb = enemy toughness, fire rate
-   and bolt speed (kept apart from hp so the far planets can sharpen the enemies without turning every rock into a wall);
+/* en = enemies per wave and waves: [drones, gunships, waves, interceptors, heavies]; boss = the last wave is a boss (1 = the mothership, 2 = the Star
+   Devourer) with bh hit points of its own, so a boss fight can be tuned apart from the rest; eh/ef/eb = enemy toughness, fire rate and bolt speed;
    rew = reward shown on the card; core = red cores a red meteor drops; hp = how much tougher its meteors are against lasers; dur = seconds of flight; spd/acc = meteor speed; int = spawn interval; mult = loot multiplier;
-   px/py/s0/s1 = where the planet sits and grows during the flight; S/R = planet scale and orbit radius on arrival */
+   px/py/s0/s1 = where the planet sits and grows during the flight; S/R = planet scale and orbit radius on arrival.
+   The curve: Earth and Mars stay gentle for a new player. From Jupiter on hp and eh climb steeply (about x1.35 per planet), so on the far
+   planets the starter laser (2.2 damage a second) cannot break a big rock or a gunship before it is gone and has to dodge, while a maxed
+   fighter (about 75) still clears them. ef and eb climb too: each planet's enemies shoot more often and their bolts fly faster */
 const DEST = {
   earth: {id: 'earth', en: [2, 0, 2], eh: 1, ef: 1, eb: 28, core: 1, hp: 1, rew: 150, dur: 40, spd: 36, acc: 18, int: .62, rMin: .55, rMax: 1.45, mult: 1, bonus: 40, unlock: null, px: -10, py: 5, s0: .9, s1: 2.6, S: 5, R: 14},
-  mars: {id: 'mars', en: [3, 0, 2], eh: 1.25, ef: 1, eb: 29, core: 2, hp: 1.25, rew: 270, dur: 48, spd: 37, acc: 21, int: .56, rMin: .55, rMax: 1.55, mult: 1.5, bonus: 80, unlock: 'earth', px: 10, py: 4, s0: 1.2, s1: 3.4, S: 6, R: 13},
-  jupiter: {id: 'jupiter', en: [2, 1, 3], eh: 1.6, ef: 1, eb: 30.4, core: 2, hp: 1.6, rew: 420, dur: 55, spd: 39, acc: 24, int: .5, rMin: .55, rMax: 1.65, mult: 2, bonus: 130, unlock: 'mars', px: -11, py: 5, s0: .45, s1: 1.5, S: 4, R: 19},
-  saturn: {id: 'saturn', en: [3, 1, 3], eh: 2, ef: 1, eb: 32, core: 3, hp: 2, rew: 680, dur: 60, spd: 40, acc: 26, int: .46, rMin: .55, rMax: 1.7, mult: 3, bonus: 200, unlock: 'jupiter', px: 11, py: 5, s0: .5, s1: 1.6, S: 4, R: 24},
-  uranus: {id: 'uranus', en: [3, 1, 3, 1, 0], eh: 2.3, ef: 1.1, eb: 34, core: 3, hp: 2.15, rew: 950, dur: 64, spd: 41, acc: 27, int: .47, rMin: .6, rMax: 1.9, mult: 3.6, bonus: 280, unlock: 'saturn', px: -11, py: 5, s0: .55, s1: 1.7, S: 4, R: 19},
-  neptune: {id: 'neptune', en: [2, 1, 4, 1, 1], eh: 2.6, ef: 1.2, eb: 36, core: 4, hp: 2.3, rew: 1250, dur: 68, spd: 42, acc: 28, int: .48, rMin: .65, rMax: 2.05, mult: 4.3, bonus: 380, unlock: 'uranus', px: 11, py: 5, s0: .6, s1: 2, S: 4.2, R: 16},
-  pluto: {id: 'pluto', en: [2, 1, 4, 2, 1], eh: 2.9, ef: 1.3, eb: 38, core: 4, hp: 2.45, rew: 1600, dur: 72, spd: 43, acc: 29, int: .49, rMin: .7, rMax: 2.2, mult: 5.2, bonus: 500, unlock: 'neptune', px: -10, py: 4.5, s0: 1.2, s1: 3.6, S: 6.5, R: 13},
-  proxima: {id: 'proxima', en: [3, 1, 4, 2, 1], boss: 1, eh: 3.2, ef: 1.4, eb: 40, core: 5, hp: 2.6, rew: 2200, dur: 80, spd: 44, acc: 30, int: .5, rMin: .75, rMax: 2.3, mult: 6.5, bonus: 700, unlock: 'pluto', px: 10, py: 4.5, s0: .8, s1: 2.4, S: 5, R: 15}
+  mars: {id: 'mars', en: [3, 0, 2], eh: 1.25, ef: 1.05, eb: 30, core: 2, hp: 1.25, rew: 270, dur: 48, spd: 37, acc: 21, int: .56, rMin: .55, rMax: 1.55, mult: 1.5, bonus: 80, unlock: 'earth', px: 10, py: 4, s0: 1.2, s1: 3.4, S: 6, R: 13},
+  jupiter: {id: 'jupiter', en: [2, 1, 3], eh: 1.8, ef: 1.15, eb: 33, core: 2, hp: 1.8, rew: 420, dur: 55, spd: 39, acc: 24, int: .5, rMin: .55, rMax: 1.65, mult: 2, bonus: 130, unlock: 'mars', px: -11, py: 5, s0: .45, s1: 1.5, S: 4, R: 19},
+  saturn: {id: 'saturn', en: [3, 1, 3], eh: 2.6, ef: 1.3, eb: 36, core: 3, hp: 2.6, rew: 680, dur: 60, spd: 40, acc: 26, int: .46, rMin: .55, rMax: 1.7, mult: 3, bonus: 200, unlock: 'jupiter', px: 11, py: 5, s0: .5, s1: 1.6, S: 4, R: 24},
+  uranus: {id: 'uranus', en: [3, 1, 4, 1, 0], boss: 1, bh: 450, eh: 3.8, ef: 1.45, eb: 40, core: 3, hp: 3.6, rew: 950, dur: 64, spd: 41, acc: 27, int: .47, rMin: .6, rMax: 1.9, mult: 3.6, bonus: 280, unlock: 'saturn', px: -11, py: 5, s0: .55, s1: 1.7, S: 4, R: 19},
+  neptune: {id: 'neptune', en: [2, 1, 4, 1, 1], boss: 1, bh: 800, eh: 5.2, ef: 1.6, eb: 44, core: 4, hp: 5, rew: 1250, dur: 68, spd: 42, acc: 28, int: .48, rMin: .65, rMax: 2.05, mult: 4.3, bonus: 380, unlock: 'uranus', px: 11, py: 5, s0: .6, s1: 2, S: 4.2, R: 16},
+  pluto: {id: 'pluto', en: [2, 1, 4, 2, 1], boss: 1, bh: 1300, eh: 7, ef: 1.75, eb: 48, core: 4, hp: 6.5, rew: 1600, dur: 72, spd: 43, acc: 29, int: .49, rMin: .7, rMax: 2.2, mult: 5.2, bonus: 500, unlock: 'neptune', px: -10, py: 4.5, s0: 1.2, s1: 3.6, S: 6.5, R: 13},
+  proxima: {id: 'proxima', en: [3, 1, 4, 2, 1], boss: 2, bh: 2600, eh: 9, ef: 1.9, eb: 52, core: 5, hp: 8.5, rew: 2200, dur: 80, spd: 44, acc: 30, int: .5, rMin: .75, rMax: 2.3, mult: 6.5, bonus: 700, unlock: 'pluto', px: 10, py: 4.5, s0: .8, s1: 2.4, S: 5, R: 15}
 };
 const MISSIONS = [
   {id: 'r_earth', goal: 1, get: () => SV.reached.earth, rew: 50},
@@ -1252,7 +1261,7 @@ let combo = 0, bestRun = 0, coinsRun = 0, crystRun = 0, streakRun = 0, hitRun = 
 let coinT = 0, crystT = 0, powT = 0, shieldOn = false, shieldSrc = '', shieldT = 0, regenT = 0, lastPw = '';
 const pw = {magnet: 0, x2: 0};
 let fireKey = false, firePtr = null, fireT = 0, muzT = 0, chg = 0, chgOn = false;
-let coresRun = 0, redsRun = 0, redN = 0, redAt = 0, killsRun = 0, waveI = 0, enBusy = false;
+let coresRun = 0, redsRun = 0, redN = 0, redAt = 0, killsRun = 0, waveI = 0, enBusy = false, bossE = null;
 const tmpV = new THREE.Vector3(), look = new THREE.Vector3(), camGoal = new THREE.Vector3(), launchOff = new THREE.Vector3(), savedPos = new THREE.Vector3();
 const UPGV = Object.fromEntries(UPG.map(u => [u.id, u.v]));
 const upv = id => UPGV[id][SV.upgrades[id]];
@@ -1354,7 +1363,7 @@ function spawn() {
   const aim = red || Math.random() < .45;
   m.on = true; m.seen = false; m.h.visible = true; m.red = red;
   m.r = red ? rand(.6, 1) : rand(cfg.rMin, cfg.rMax);
-  /* bigger rocks take more laser hits. A red one stops getting tougher after Saturn, so its cores stay within reach */
+  /* bigger rocks take more laser hits, and far more on the far planets (cfg.hp). A red one stops getting tougher after Saturn, so its cores stay within reach */
   m.hp = Math.ceil((m.r < .8 ? 1 : m.r < 1.1 ? 2 : m.r < 1.4 ? 3 : m.r < 1.8 ? 4 : 5) * (red ? Math.min(2, cfg.hp) : cfg.hp)) * (red ? 2 : 1); m.fl = 0; m.m.scale.setScalar(1);
   m.h.scale.setScalar(m.r);
   m.h.position.set(
@@ -1377,19 +1386,25 @@ const EN_Z = -30, EN_LIFE = 16, EN_AT = {2: [.3, .65], 3: [.25, .52, .8], 4: [.1
 /* every = seconds between volleys, burst = shots per volley (sp = how far a burst opens), fan = bolts fired side by side,
    lead = how much it aims ahead of a moving ship, sw/amp = strafe speed and width, tel = seconds its eye flares before firing.
    From Uranus on come interceptors (fast, and they lead their shots: change direction to shake them off) and, from Neptune,
-   heavies (a flat fan of bolts: go over or under it). Proxima b ends with the mothership, which cycles a wide fan, a line of
-   bolts along the ship's path, a tall fan and a pair of drones; it has its own stay time and drops red cores */
+   heavies (a flat fan of bolts: go over or under it). hp is multiplied by the planet's eh; volleys and bursts come faster with its ef.
+   Bosses: Uranus, Neptune and Pluto end with the mothership, which cycles a wide fan, a line of bolts along the ship's path, a tall
+   fan and a pair of drones. Proxima b ends with the Star Devourer: a wide fan, a line, a cross, a tall fan and drones; under half its
+   health it is enraged: it shoots and strafes faster and turns to a cross, a sweep across the ship's height, a ring (stay inside it or
+   get out), a diagonal cross, a longer line and interceptors. A boss takes its hit points from DEST[].bh, shows them in a bar, holds the
+   flight's progress while it is there, leaves after `life` seconds and drops red cores; a nova only takes `nova` of its health */
 const ENT = {
   drone: {hp: 2, r: 1.35, col: 0x8a5cf0, eye: 0xff4dd2, every: 2.2, burst: 1, coins: 3, s: 1.5},
   gun: {hp: 6, r: 1.9, col: 0x3d4a6b, eye: 0x5dff9e, every: 2.8, burst: 3, sp: 1.4, coins: 6, s: 2.1},
   dart: {hp: 3, r: 1.3, col: 0x1fb5a8, eye: 0xffb62e, every: 2.3, burst: 2, lead: .7, sw: 2, amp: .6, coins: 5, s: 1.6},
   hvy: {hp: 9, r: 2.2, col: 0x8a3348, eye: 0xff7a3d, every: 3.6, burst: 1, fan: 5, tel: .7, sw: .6, coins: 9, s: 2.4},
-  boss: {hp: 36, r: 3.2, col: 0x3a2a6b, eye: 0xff2a4a, every: 2.7, burst: 1, tel: .8, sw: .5, amp: .25, life: 24, coins: 18, cores: 3, s: 4.4, boss: 1}
+  boss: {r: 3.2, col: 0x3a2a6b, eye: 0xff2a4a, every: 2.9, burst: 1, tel: .8, sw: .5, amp: .25, life: 32, coins: 24, cores: 4, nova: .2, s: 4.4, boss: 1},
+  lord: {r: 4.2, col: 0x33101f, eye: 0xff7a1a, every: 3.4, burst: 1, tel: .7, sw: .45, amp: .3, life: 60, coins: 30, cores: 10, nova: .08, s: 5.6, boss: 2}
 };
 function makeEnemy(t) {
   const h = G(S2), body = G(h); h.visible = false; body.scale.setScalar(t.s);
   const mat = M(t.col, {emissive: 0x000000, emissiveIntensity: .8}), o = {w: .04, cast: false, recv: false}, nl = {line: false, cast: false, recv: false};
   const eye = glow(t.eye, 1.6, .9); eye.position.set(0, -.05, .55);
+  let hot = null, sp = null, rg = null;
   if (t === ENT.dart) {   // an arrowhead: nose at the ship, swept wings, a tail fin
     body.add(mk(new THREE.ConeGeometry(.34, 1.5, 6).rotateX(Math.PI / 2), mat, 0, 0, .1, o));
     [-1, 1].forEach(k => { const w = mk(new THREE.BoxGeometry(.95, .06, .4), t.col, k * .55, 0, -.35, o); w.rotation.y = k * .55; body.add(w); });
@@ -1402,6 +1417,15 @@ function makeEnemy(t) {
     [-1, 1].forEach(k => body.add(mk(new THREE.BoxGeometry(.3, .62, .9), t.col, k * .86, 0, 0, o)));
     for (let i = -2; i <= 2; i++) body.add(mk(new THREE.CylinderGeometry(.06, .06, .6, 8).rotateX(Math.PI / 2), 0x8d93b5, i * .24, -.12, .6, {w: .03, cast: false, recv: false}));
     eye.position.set(0, -.1, .8);
+  } else if (t.boss > 1) {   // the Star Devourer: a dark star of six spikes that turns around a burning maw, inside a ring of embers turning the other way
+    hot = B(t.eye); sp = G(body); rg = G(body);
+    body.add(mk(new THREE.IcosahedronGeometry(.52, 0), mat, 0, 0, 0, o));
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, c = mk(new THREE.ConeGeometry(.16, .8, 5), mat, Math.cos(a) * .74, Math.sin(a) * .74, 0, o); c.rotation.z = a - Math.PI / 2; sp.add(c); }
+    body.add(mk(new THREE.TorusGeometry(.3, .07, 6, 24), hot, 0, 0, .38, nl), mk(new THREE.SphereGeometry(.2, 14, 10), hot, 0, 0, .32, nl));
+    [-1, 1].forEach(k => body.add(mk(new THREE.SphereGeometry(.07, 8, 6), hot, k * .3, .3, .36, nl)));
+    rg.add(mk(new THREE.TorusGeometry(1.06, .03, 6, 48), hot, 0, 0, 0, nl));
+    for (let i = 0; i < 3; i++) rg.add(mk(new THREE.OctahedronGeometry(.1), hot, Math.cos(i * 2.094) * 1.06, Math.sin(i * 2.094) * 1.06, 0, nl));
+    eye.position.set(0, 0, .62);
   } else if (t.boss) {   // a wide saucer with a lit rim, a dark dome and a glowing core underneath
     const hull = mk(new THREE.SphereGeometry(.62, 28, 14), mat, 0, 0, 0, o); hull.scale.set(1.3, .34, 1.3); body.add(hull);
     body.add(mk(new THREE.SphereGeometry(.4, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), 0x1d1540, 0, .12, 0, o));
@@ -1417,29 +1441,36 @@ function makeEnemy(t) {
     if (t.burst > 1) [-1, 1].forEach(k => body.add(mk(new THREE.CylinderGeometry(.07, .07, .7, 8).rotateX(Math.PI / 2), 0x8d93b5, k * .45, -.12, .45, {w: .03, cast: false, recv: false})));
   }
   body.add(eye);
-  return {h, body, mat, eye, t, on: false, out: false, hp: 1, hp0: 1, fl: 0, x0: 0, y0: 0, ph: 0, ft: 0, shots: 0, vol: 0, life: 0};
+  return {h, body, mat, eye, t, hot, sp, rg, on: false, out: false, rage: false, hp: 1, hp0: 1, fl: 0, x0: 0, y0: 0, ph: 0, ft: 0, shots: 0, rep: 0, pat: 0, ax: 0, ay: 0, ad: 0, vol: 0, life: 0};
 }
 /* pools hold two waves of each type, because a wave that is not shot down is still leaving when the next one comes */
-const ens = [[ENT.drone, 6], [ENT.gun, 3], [ENT.dart, 4], [ENT.hvy, 2], [ENT.boss, 1]].flatMap(([t, n]) => Array.from({length: n}, () => makeEnemy(t)));
+const ens = [[ENT.drone, 6], [ENT.gun, 3], [ENT.dart, 4], [ENT.hvy, 2], [ENT.boss, 1], [ENT.lord, 1]].flatMap(([t, n]) => Array.from({length: n}, () => makeEnemy(t)));
 const ebs = [], ebGeo = new THREE.SphereGeometry(.2, 10, 8), ebMat = B(0xf3d6ff), _ed = new THREE.Vector3();
 for (let i = 0; i < 60; i++) { const h = G(S2); h.visible = false; h.add(new THREE.Mesh(ebGeo, ebMat)); h.add(glow(0xb44dff, 1.9, .95)); ebs.push({h, on: false, vx: 0, vy: 0, vz: 0}); }
 function clearEnemies() {
   ens.forEach(e => { e.on = false; e.h.visible = false; });
   ebs.forEach(b => { b.on = false; b.h.visible = false; });
-  enBusy = false;
+  enBusy = false; bossE = null; bossBar();
+}
+/* the boss's health bar under the flight's progress bar; it turns hot when the Star Devourer is enraged */
+function bossBar() {
+  const e = bossE; show('bbar', !!e); if (!e) return;
+  $('bname').textContent = tr(e.t.boss > 1 ? 'boss2N' : 'bossN'); $('bbar').classList.toggle('rage', e.rage);
+  $('bhp').style.width = Math.max(0, e.hp / e.hp0 * 100) + '%';
 }
 /* from = where it starts (the mothership's bay); without it, it flies in from the distance */
 function putEnemy(t, x0, y0, ft, from) {
   const e = ens.find(e => !e.on && e.t === t); if (!e) return;
-  e.on = true; e.out = false; e.h.visible = true; e.hp = e.hp0 = Math.ceil(t.hp * cfg.eh); e.fl = 0; e.life = 0; e.shots = 0; e.vol = 0;
+  e.on = true; e.out = false; e.h.visible = true; e.hp = e.hp0 = t.boss ? cfg.bh : Math.ceil(t.hp * cfg.eh); e.fl = 0; e.life = 0; e.shots = 0; e.vol = 0; e.rep = 0;
+  if (t.boss) { e.rage = false; if (e.hot) { e.hot.color.setHex(t.eye); e.eye.material.color.setHex(t.eye); } bossE = e; bossBar(); }
   e.x0 = x0; e.y0 = y0; e.ph = Math.random() * 6.283; e.ft = ft;
   if (from) e.h.position.copy(from); else e.h.position.set(x0, y0 + 6, -120);
 }
 function spawnWave() {
-  const [nd, ng, nw, ni = 0, nh = 0] = cfg.en, T = ENT, boss = cfg.boss && waveI === nw;   // the mothership is the last wave, with two interceptors as escort
-  const list = boss ? [T.dart, T.boss, T.dart] : [].concat(Array(nd).fill(T.drone), Array(ng).fill(T.gun), Array(ni).fill(T.dart), Array(nh).fill(T.hvy));
+  const [nd, ng, nw, ni = 0, nh = 0] = cfg.en, T = ENT, boss = cfg.boss && waveI === nw;   // the boss is the last wave, with two interceptors as escort
+  const list = boss ? [T.dart, cfg.boss > 1 ? T.lord : T.boss, T.dart] : [].concat(Array(nd).fill(T.drone), Array(ng).fill(T.gun), Array(ni).fill(T.dart), Array(nh).fill(T.hvy));
   list.forEach((t, i) => putEnemy(t, (list.length < 2 ? 0 : i / (list.length - 1) * 2 - 1) * bx * .7, t.boss ? by * .45 : rand(-.3, .6) * by, 1.6 + i * .6));   // they open fire one after another, not all at once
-  floatTxt(tr(boss ? 'bossFt' : 'enemyFt'), ship.position, 'rd'); sfx('warn');
+  floatTxt(tr(boss ? cfg.boss > 1 ? 'boss2Ft' : 'bossFt' : 'enemyFt'), ship.position, 'rd'); sfx('warn');
 }
 function eBolt(p, tx, ty) {
   const b = ebs.find(b => !b.on); if (!b) return;
@@ -1450,7 +1481,21 @@ function fireEnemy(e) {
   const p = e.h.position, t = e.t, sx = ship.position.x, sy = ship.position.y, T = -p.z / cfg.eb;
   /* where the ship will be if it keeps going: a lead shot is beaten by slowing down or turning back */
   const lx = THREE.MathUtils.clamp(sx + vx * T, -bx, bx) - sx, ly = THREE.MathUtils.clamp(sy + vy * T, -by, by) - sy, k = t.lead || 0;
-  if (t.boss) {
+  if (t.boss > 1) {
+    /* one pattern per volley. Every one is a few bolts in a line, aimed at where the ship is when the eye stops flaring, so
+       each one has a way out: over or under a flat fan, sideways from a tall one, diagonally from a cross, straight from a
+       diagonal cross. The sweep (rep bolts, one after another along a line fixed at the first) is dodged up or down */
+    const R = e.rage, v = e.shots ? e.pat : (e.pat = e.vol++ % (R ? 6 : 5)), fan = (n, ux, uy, d = 1.7) => { for (let i = -n; i <= n; i++) if (i || !uy) eBolt(p, sx + i * ux * d, sy + i * uy * d); };
+    if (v === (R ? 5 : 4)) { [-1, 1].forEach(s => putEnemy(R ? ENT.dart : ENT.drone, THREE.MathUtils.clamp(p.x + s * 5, -bx, bx), rand(-.5, .2) * by, 1.6 + s * .3, p)); sfx('warn'); return; }
+    if (!R) {
+      if (v === 0) fan(3, 1, 0); else if (v === 1) for (let i = 0; i < 3; i++) eBolt(p, sx + lx * i / 2, sy + ly * i / 2);
+      else if (v === 2) { fan(2, 1, 0); fan(2, 0, 1); } else { eBolt(p, sx, sy); fan(2, 0, 1); }
+    } else if (v === 0) { fan(2, 1, 0); fan(2, 0, 1); }
+    else if (v === 1) { if (!e.shots) { e.rep = 6; e.ad = sx > 0 ? -2 : 2; e.ax = sx - e.ad * 2.5; e.ay = sy; } eBolt(p, e.ax + e.ad * e.shots, e.ay); }
+    else if (v === 2) for (let i = 0; i < 8; i++) eBolt(p, sx + Math.cos(i * Math.PI / 4) * 2.5, sy + Math.sin(i * Math.PI / 4) * 2.5);
+    else if (v === 3) { fan(2, 1, 1, 1.25); fan(2, 1, -1, 1.25); eBolt(p, sx, sy); }
+    else for (let i = 0; i < 4; i++) eBolt(p, sx + lx * i / 3, sy + ly * i / 3);
+  } else if (t.boss) {
     const v = e.vol++ % 4;
     if (v === 3) { [-1, 1].forEach(s => putEnemy(ENT.drone, THREE.MathUtils.clamp(p.x + s * 4, -bx, bx), rand(-.5, .2) * by, 1.6 + s * .3, p)); sfx('warn'); return; }
     if (v === 1) for (let i = 0; i < 3; i++) eBolt(p, sx + lx * i / 2, sy + ly * i / 2);
@@ -1461,6 +1506,9 @@ function fireEnemy(e) {
 }
 function hurtEnemy(e, dmg, mute) {
   e.hp -= dmg;
+  /* under half its health the Star Devourer is enraged: it glows white-hot and changes how it moves and shoots */
+  if (e.t.boss > 1 && !e.rage && e.hp > 0 && e.hp <= e.hp0 / 2) { e.rage = true; e.hot.color.setHex(0xfff3b0); e.eye.material.color.setHex(0xfff3b0); floatTxt(tr('rageFt'), ship.position, 'rd'); sfx('warn'); }
+  if (e === bossE) { if (e.hp <= 0) bossE = null; bossBar(); }
   if (e.hp > 0) { e.fl = .1; boom(e.h.position, 2, 5); if (!mute) sfx('tink'); return; }
   const p = e.h.position;
   e.on = false; e.h.visible = false;
@@ -1479,10 +1527,12 @@ function stepEnemies(dt, t) {
     if (!e.on) continue;
     const p = e.h.position; e.life += dt;
     if (mode !== 'flight' || e.life > (e.t.life || EN_LIFE)) e.out = true;
+    if (e.out && e === bossE) { bossE = null; bossBar(); }
     if (e.out) { p.y += 14 * dt; p.z -= 40 * dt; if (p.z < -160) { e.on = false; e.h.visible = false; } continue; }
     busy = true;
     p.z += (EN_Z - p.z) * Math.min(1, dt * 1.5);
-    const w = e.t.sw || .9, sw = Math.sin(t * w + e.ph);
+    const w = (e.t.sw || .9) * (e.rage ? 1.7 : 1), sw = Math.sin(t * w + e.ph);
+    if (e.sp) { e.sp.rotation.z += dt * (e.rage ? 1.6 : .5); e.rg.rotation.z -= dt * (e.rage ? 2.4 : .9); }
     p.x += (THREE.MathUtils.clamp(e.x0 + sw * bx * (e.t.amp || .35), -bx, bx) - p.x) * Math.min(1, dt * (w > 1 ? 4 : 2));
     p.y += (e.y0 + Math.sin(t * 1.3 + e.ph) * by * .25 - p.y) * Math.min(1, dt * 2);
     e.body.rotation.z = -Math.cos(t * w + e.ph) * (e.t.boss ? .08 : .3);
@@ -1491,7 +1541,7 @@ function stepEnemies(dt, t) {
     let tel = false;
     if (p.z > EN_Z - 6) {   // it only shoots once it is in place
       e.ft -= dt; tel = e.ft < (e.t.tel || .45);
-      if (e.ft <= 0) { fireEnemy(e); if (++e.shots < e.t.burst) e.ft = .2; else { e.shots = 0; e.ft = e.t.every / cfg.ef * rand(.85, 1.2); } }
+      if (e.ft <= 0) { fireEnemy(e); if (++e.shots < (e.rep || e.t.burst)) e.ft = e.rep ? .16 : .2 / cfg.ef; else { e.shots = 0; e.rep = 0; e.ft = e.t.every / cfg.ef * (e.rage ? .7 : 1) * rand(.85, 1.2); } }   // bursts and volleys come faster on the far planets
     }
     e.eye.scale.setScalar(tel ? 2.8 + Math.sin(t * 40) * .5 : 1.6);
   }
@@ -1547,9 +1597,9 @@ function addPick(kind) {
   }
   pk.push(q);
 }
-for (let i = 0; i < 40; i++) addPick('coin');
+for (let i = 0; i < 60; i++) addPick('coin');
 for (let i = 0; i < 4; i++) addPick('cryst');
-for (let i = 0; i < 9; i++) addPick('core');
+for (let i = 0; i < 16; i++) addPick('core');
 for (let i = 0; i < 3; i++) addPick('pow');
 const freePick = kind => pk.find(q => q.kind === kind && !q.on);
 function placePick(q, x, y, z) { q.on = true; q.pull = false; q.h.visible = true; q.h.position.set(x, y, z); }
@@ -1712,7 +1762,7 @@ function nova() {
   if (mode !== 'flight' || SV.novas < 1) return;
   SV.novas--; save(); updNova();
   for (const m of mets) if (m.on) zap(m, 1e9, true);
-  for (const e of ens) if (e.on && !e.out) hurtEnemy(e, e.t.boss ? e.hp0 * .4 : 1e9, true);   // a nova only dents the mothership
+  for (const e of ens) if (e.on && !e.out) hurtEnemy(e, e.t.boss ? e.hp0 * e.t.nova : 1e9, true);   // a nova only dents a boss
   ebs.forEach(b => { b.on = false; b.h.visible = false; });
   boom(ship.position, 30, 16); shake = .6; sfx('boom');
   $('flash').animate([{opacity: .7, background: '#fff'}, {opacity: 0, background: '#ffd0d0'}], {duration: 600});
@@ -2584,7 +2634,7 @@ $('home').addEventListener('click', goHome);
 function drawFlight(t, dt) {
   const flying = mode === 'flight' || mode === 'arriving';
   if (mode === 'flight') {
-    prog = Math.min(1, prog + dt / cfg.dur);
+    if (!bossE) prog = Math.min(1, prog + dt / cfg.dur);   // the planet waits while a boss is there, so the fight is not cut short by the arrival
     const pb = Math.round(prog * 400); if (pb !== pbLast) { pbLast = pb; pbarEl.style.width = pb / 4 + '%'; }
     if (prog >= 1) { mode = 'arriving'; show('fire', false); show('nova', false); fadeTo(setupArrive); }
     fireT -= dt;

@@ -113,6 +113,7 @@ button:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
 .prog{flex:1;max-width:420px;margin:0 auto;font-size:14px;color:var(--mute);text-shadow:0 2px 0 var(--edge)}
 .pbar{height:14px;margin-top:4px;border-radius:9px;background:rgba(255,255,255,.12);border:2px solid var(--edge);overflow:hidden}
 .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb24a,#ff5b4f)}
+.bbar{margin-top:8px;color:#ff8a98;font-weight:700}.bbar .pbar i{background:linear-gradient(90deg,#b44dff,#ff2a4a);transition:width .15s}.bbar.rage{color:#ffd36b}.bbar.rage .pbar i{background:linear-gradient(90deg,#ff7a1a,#fff3b0)}
 .dodge{display:grid;justify-items:end;gap:2px;font-size:13px;color:var(--mute);text-shadow:0 2px 0 var(--edge)}
 .dodge b{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
 .fhint{position:fixed;left:16px;right:16px;bottom:clamp(16px,4vw,32px);margin:0;text-align:center;color:var(--ink);font-size:16px;text-shadow:0 2px 0 var(--edge);transition:opacity .8s}
